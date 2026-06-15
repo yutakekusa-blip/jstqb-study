@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSTQB FL 単語帳</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: #f0f4f8; color: #333; min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+      color: white; padding: 16px 24px; text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); position: relative;
+    }
+    header h1 { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+    header p  { font-size: 12px; opacity: 0.9; }
+    .header-nav { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+    .header-nav a {
+      color: white; text-decoration: none; font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.4); transition: background 0.2s; white-space: nowrap;
+    }
+    .header-nav a:hover { background: rgba(255,255,255,0.35); }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+    /* Tab */
+    .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; background: white; padding: 6px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: #666; background: transparent; }
+    .tab-btn.active { background: linear-gradient(135deg, #43a047, #1b5e20); color: white; box-shadow: 0 2px 8px rgba(67,160,71,0.35); }
+    .tab-btn:not(.active):hover { background: #f5f5f5; color: #333; }
+
+    /* Filter */
+    .filter-section { background: white; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .filter-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-label { font-size: 12px; color: #888; font-weight: 700; white-space: nowrap; min-width: 32px; }
+    .filter-btn { padding: 4px 11px; border: 2px solid #ddd; border-radius: 20px; background: white; font-size: 12px; cursor: pointer; transition: all 0.2s; color: #555; }
+    .filter-btn.active { border-color: #43a047; background: #43a047; color: white; }
+    .filter-btn:hover:not(.active) { border-color: #43a047; color: #43a047; }
+
+    /* Search */
+    .search-wrap { margin-bottom: 16px; position: relative; }
+    .search-wrap input { width: 100%; padding: 10px 16px 10px 36px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+    .search-wrap input:focus { border-color: #43a047; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #aaa; }
+
+    /* Word grid */
+    .word-count { font-size: 13px; color: #888; margin-bottom: 12px; }
+    .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .word-card {
+      background: white; border-radius: 12px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07); cursor: pointer;
+      transition: all 0.2s; border-left: 4px solid #43a047; position: relative;
+    }
+    .word-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .word-card .term { font-size: 15px; font-weight: 700; color: #1a2a1a; margin-bottom: 4px; }
+    .word-card .reading { font-size: 11px; color: #999; margin-bottom: 6px; }
+    .word-card .chapter-tag { font-size: 10px; color: white; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 8px; }
+    .word-card .definition { font-size: 13px; color: #555; line-height: 1.6; display: none; }
+    .word-card.open .definition { display: block; }
+    .word-card .toggle-hint { font-size: 11px; color: #aaa; margin-top: 6px; }
+    .word-card.open .toggle-hint { display: none; }
+
+    /* Chapter accent colors */
+    .ch1 { border-left-color: #4a90d9; } .ch1 .chapter-tag { background: #4a90d9; }
+    .ch2 { border-left-color: #28a745; } .ch2 .chapter-tag { background: #28a745; }
+    .ch3 { border-left-color: #6f42c1; } .ch3 .chapter-tag { background: #6f42c1; }
+    .ch4 { border-left-color: #e83e8c; } .ch4 .chapter-tag { background: #e83e8c; }
+    .ch5 { border-left-color: #fd7e14; } .ch5 .chapter-tag { background: #fd7e14; }
+    .ch6 { border-left-color: #20c997; } .ch6 .chapter-tag { background: #20c997; }
+
+    /* Quiz settings */
+    #quiz-view { display: none; }
+    .quiz-settings { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .quiz-settings h2 { font-size: 17px; color: #1a2a1a; margin-bottom: 16px; font-weight: 700; }
+    .setting-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .setting-row label { font-size: 13px; color: #555; font-weight: 600; min-width: 80px; }
+    .setting-row select { padding: 8px 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 13px; outline: none; cursor: pointer; }
+    .setting-row select:focus { border-color: #43a047; }
+    .start-quiz-btn {
+      display: block; width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #43a047, #1b5e20);
+      color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 8px; transition: all 0.2s;
+    }
+    .start-quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,160,71,0.4); }
+
+    /* Quiz progress */
+    #quiz-progress { display: none; }
+    .quiz-progress-bar { background: white; border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .quiz-progress-info { display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-bottom: 8px; }
+    .pbar-wrap { background: #eee; border-radius: 6px; height: 8px; overflow: hidden; }
+    .pbar-fill { height: 100%; background: linear-gradient(90deg, #43a047, #1b5e20); border-radius: 6px; transition: width 0.3s; }
+
+    .quiz-card { background: white; border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 16px; }
+    .quiz-cat-tag { font-size: 11px; color: white; padding: 3px 10px; border-radius: 10px; display: inline-block; margin-bottom: 12px; }
+    .quiz-question { font-size: 20px; font-weight: 800; color: #1a2a1a; margin-bottom: 8px; line-height: 1.4; }
+    .quiz-hint { font-size: 13px; color: #888; margin-bottom: 20px; }
+    .quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .quiz-choices { grid-template-columns: 1fr; } }
+    .choice-btn {
+      padding: 14px 12px; border: 2px solid #e0e0e0; border-radius: 10px; background: white;
+      font-size: 13px; line-height: 1.5; cursor: pointer; text-align: left; transition: all 0.15s; color: #333;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: #43a047; background: #f1f8e9; }
+    .choice-btn.correct { border-color: #28a745; background: #d4edda; color: #155724; font-weight: 600; }
+    .choice-btn.wrong   { border-color: #dc3545; background: #f8d7da; color: #721c24; }
+    .choice-btn.reveal  { border-color: #28a745; background: #d4edda; color: #155724; }
+
+    .quiz-feedback { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+    .quiz-feedback.correct { background: #d4edda; color: #155724; }
+    .quiz-feedback.wrong   { background: #f8d7da; color: #721c24; }
+    .quiz-feedback .feedback-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+
+    .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .next-btn { flex: 1; padding: 12px; background: linear-gradient(135deg, #1a2a1a, #37474f); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .next-btn:hover { opacity: 0.9; }
+    .quit-btn { padding: 12px 20px; background: white; color: #666; border: 2px solid #ddd; border-radius: 10px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+    .quit-btn:hover { background: #f5f5f5; }
+
+    /* Result */
+    #quiz-result { display: none; }
+    .result-card { background: white; border-radius: 16px; padding: 36px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; }
+    .result-emoji { font-size: 48px; margin-bottom: 12px; }
+    .result-title { font-size: 22px; font-weight: 800; color: #1a2a1a; margin-bottom: 8px; }
+    .result-score { font-size: 42px; font-weight: 900; color: #43a047; margin-bottom: 4px; }
+    .result-pct   { font-size: 15px; color: #666; margin-bottom: 24px; }
+    .result-btns  { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .retry-btn { padding: 12px 28px; background: linear-gradient(135deg, #43a047, #1b5e20); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .retry-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,160,71,0.4); }
+    .back-to-settings-btn { padding: 12px 28px; background: white; color: #555; border: 2px solid #ddd; border-radius: 10px; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+    .back-to-settings-btn:hover { background: #f5f5f5; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-nav"><a href="index.html">← 問題集に戻る</a></div>
+  <h1>📚 JSTQB FL 単語帳</h1>
+  <p>重要用語を覚えよう ― Foundation Level v4.0</p>
+</header>
+
+<div class="container">
+
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-list" onclick="switchTab('list')">📖 単語帳を見る</button>
+    <button class="tab-btn"        id="tab-quiz" onclick="switchTab('quiz')">✏️ 単語帳問題</button>
+  </div>
+
+  <!-- ========== LIST VIEW ========== -->
+  <div id="list-view">
+    <div class="filter-section">
+      <div class="filter-wrap">
+        <span class="filter-label">章:</span>
+        <button class="filter-btn active" onclick="setFilter('all',this)">すべて</button>
+        <button class="filter-btn" onclick="setFilter('第1章',this)">第1章: テストの基礎</button>
+        <button class="filter-btn" onclick="setFilter('第2章',this)">第2章: SDLCにおけるテスト</button>
+        <button class="filter-btn" onclick="setFilter('第3章',this)">第3章: 静的テスト</button>
+        <button class="filter-btn" onclick="setFilter('第4章',this)">第4章: テスト技法</button>
+        <button class="filter-btn" onclick="setFilter('第5章',this)">第5章: テストマネジメント</button>
+        <button class="filter-btn" onclick="setFilter('第6章',this)">第6章: テスト支援ツール</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="用語を検索..." oninput="renderList()">
+    </div>
+    <div class="word-count" id="word-count"></div>
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+
+  <!-- ========== QUIZ VIEW ========== -->
+  <div id="quiz-view">
+    <div class="quiz-settings" id="quiz-settings">
+      <h2>✏️ 単語帳問題の設定</h2>
+      <div class="setting-row">
+        <label>章</label>
+        <select id="q-category">
+          <option value="all">すべての章</option>
+          <option value="第1章">第1章: テストの基礎</option>
+          <option value="第2章">第2章: SDLCにおけるテスト</option>
+          <option value="第3章">第3章: 静的テスト</option>
+          <option value="第4章">第4章: テスト技法</option>
+          <option value="第5章">第5章: テストマネジメント</option>
+          <option value="第6章">第6章: テスト支援ツール</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>問題数</label>
+        <select id="q-count">
+          <option value="5">5問</option>
+          <option value="10" selected>10問</option>
+          <option value="15">15問</option>
+          <option value="all">全問</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>出題形式</label>
+        <select id="q-mode">
+          <option value="term2def">用語 → 説明を選ぶ</option>
+          <option value="def2term">説明 → 用語を選ぶ</option>
+        </select>
+      </div>
+      <button class="start-quiz-btn" onclick="startQuiz()">クイズを開始する</button>
+    </div>
+
+    <div id="quiz-progress">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-info">
+          <span id="q-progress-text">問題 1 / 10</span>
+          <span id="q-score-text">正解: 0</span>
+        </div>
+        <div class="pbar-wrap"><div class="pbar-fill" id="q-pbar" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-card">
+        <span class="quiz-cat-tag" id="q-cat-tag"></span>
+        <div class="quiz-question" id="q-question"></div>
+        <div class="quiz-hint" id="q-hint"></div>
+        <div class="quiz-choices" id="q-choices"></div>
+        <div class="quiz-feedback" id="q-feedback">
+          <div class="feedback-title" id="q-feedback-title"></div>
+          <div id="q-feedback-body"></div>
+        </div>
+      </div>
+      <div class="quiz-actions">
+        <button class="next-btn hidden" id="q-next-btn"   onclick="nextQuestion()">次の問題 →</button>
+        <button class="next-btn hidden" id="q-finish-btn" onclick="showResult()">結果を見る</button>
+        <button class="quit-btn" onclick="quitQuiz()">やめる</button>
+      </div>
+    </div>
+
+    <div id="quiz-result">
+      <div class="result-card">
+        <div class="result-emoji" id="r-emoji">🎉</div>
+        <div class="result-title">クイズ完了！</div>
+        <div class="result-score" id="r-score"></div>
+        <div class="result-pct"   id="r-pct"></div>
+        <div class="result-btns">
+          <button class="retry-btn" onclick="retryQuiz()">もう一度</button>
+          <button class="back-to-settings-btn" onclick="backToSettings()">設定に戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── 章ラベル・カラー ──
+const chapterMeta = {
+  "第1章": { label: "テストの基礎",         cls: "ch1", color: "#4a90d9" },
+  "第2章": { label: "SDLCにおけるテスト",   cls: "ch2", color: "#28a745" },
+  "第3章": { label: "静的テスト",           cls: "ch3", color: "#6f42c1" },
+  "第4章": { label: "テスト技法",           cls: "ch4", color: "#e83e8c" },
+  "第5章": { label: "テストマネジメント",   cls: "ch5", color: "#fd7e14" },
+  "第6章": { label: "テスト支援ツール",     cls: "ch6", color: "#20c997" },
+};
+
+// ── 単語データ ──
+const words = [
+  // 第1章
+  { chapter:"第1章", term:"エラー（Error）",           reading:"誤り",               definition:"人間（開発者など）が犯す間違い・ミス。エラー → 欠陥 → 故障という因果連鎖の起点。" },
+  { chapter:"第1章", term:"欠陥（Defect）",            reading:"バグ・フォルト",       definition:"コード・文書などに存在する不完全・不正確な記述。エラーの結果として生まれ、実行されると故障を引き起こす可能性がある。" },
+  { chapter:"第1章", term:"故障（Failure）",           reading:"フェイラー",           definition:"コンポーネントやシステムが期待される機能を実行しないこと。欠陥が実行されたときに発生する。" },
+  { chapter:"第1章", term:"根本原因（Root Cause）",    reading:"",                    definition:"欠陥や問題が発生した最初の原因。根本原因分析により特定し、再発防止策につなげる。" },
+  { chapter:"第1章", term:"テストベーシス",            reading:"Test Basis",          definition:"テストケースを導出するための根拠となるドキュメントや情報。要件仕様・設計書・コードなどが該当する。" },
+  { chapter:"第1章", term:"テストオラクル",            reading:"Test Oracle",         definition:"テスト対象の実際の出力結果を期待される結果と比較するための情報源・仕組み。" },
+  { chapter:"第1章", term:"テストケース",              reading:"Test Case",           definition:"特定のテスト目的を達成するために設計された、入力値・事前条件・期待結果・事後条件の集合。" },
+  { chapter:"第1章", term:"テストコンディション",      reading:"Test Condition",      definition:"テストの対象として識別されたコンポーネントやシステムの側面。テストケースを導出する起点となる。" },
+  { chapter:"第1章", term:"デバッグ（Debugging）",     reading:"",                    definition:"故障の原因を特定し、欠陥を分析・修正する開発活動。テスト（欠陥発見）とは異なる活動で通常は開発者が担当する。" },
+  { chapter:"第1章", term:"品質保証（QA）",            reading:"Quality Assurance",   definition:"プロセスに焦点を当て、適切な開発・テストプロセスが実施されることを確認する活動。品質管理（QC）とは異なる。" },
+  { chapter:"第1章", term:"殺虫剤のパラドックス",      reading:"",                    definition:"同じテストを繰り返すと新たな欠陥を発見できなくなる現象。テストケースの定期的な見直しと追加が対策となる。" },
+  { chapter:"第1章", term:"欠陥の偏在",                reading:"",                    definition:"欠陥の大多数は少数のモジュール・機能に集中するという傾向。パレートの法則（80:20）が当てはまる。テストの7原則の一つ。" },
+  { chapter:"第1章", term:"シフトレフト",              reading:"Shift Left",          definition:"テスト活動をSDLCの早い段階（左）から開始するアプローチ。要件定義・設計フェーズからテストを実施し、欠陥発見コストを削減する。" },
+  { chapter:"第1章", term:"確認テスト",                reading:"Confirmation Testing", definition:"報告された欠陥が正しく修正されたことを確認するためのテスト。再テストとも呼ばれる。" },
+  { chapter:"第1章", term:"回帰テスト",                reading:"Regression Testing",  definition:"変更（バグ修正・機能追加など）が既存の正常動作している機能に悪影響を与えていないことを確認するテスト。" },
+
+  // 第2章
+  { chapter:"第2章", term:"V字モデル",                 reading:"V-model",             definition:"開発フェーズ（左下り）と対応するテストフェーズ（右上り）をV字形に対応させた開発・テストモデル。" },
+  { chapter:"第2章", term:"TDD",                       reading:"テスト駆動開発",       definition:"実装コードの前にテストコードを書き、そのテストをパスするコードを実装するアプローチ。Red→Green→Refactorのサイクルを繰り返す。" },
+  { chapter:"第2章", term:"ATDD",                      reading:"受け入れテスト駆動開発", definition:"受け入れ基準・受け入れテストを先に定義してから実装を行うアプローチ。ビジネス代表者・開発者・テスト担当者が協力する。" },
+  { chapter:"第2章", term:"BDD",                       reading:"振る舞い駆動開発",     definition:"Given-When-Then形式でシステムの振る舞いを記述し、それをテスト・実装の基準にするアプローチ。" },
+  { chapter:"第2章", term:"コンポーネントテスト",      reading:"単体テスト / Unit Testing", definition:"個々のコンポーネント（モジュール・クラス・関数など）を独立してテストするテストレベル。通常は開発者が実施する。" },
+  { chapter:"第2章", term:"統合テスト",                reading:"Integration Testing", definition:"複数のコンポーネントやシステムを組み合わせてインタフェースと相互作用をテストするテストレベル。" },
+  { chapter:"第2章", term:"システムテスト",            reading:"System Testing",      definition:"システム全体として動作することを確認するテストレベル。機能・非機能両方の要件を検証する。" },
+  { chapter:"第2章", term:"受け入れテスト",            reading:"Acceptance Testing",  definition:"システムがビジネス要件・ユーザーニーズを満たすかをユーザー・顧客が検証するテストレベル。UAT・アルファ・ベータテストなどがある。" },
+  { chapter:"第2章", term:"テストダブル",              reading:"Test Double",         definition:"テスト中に本物のコンポーネントの代わりに使用する代替品の総称。スタブ・モック・ドライバ・スパイなどを含む。" },
+  { chapter:"第2章", term:"非機能テスト",              reading:"Non-functional Testing", definition:"「何を」ではなく「どれだけうまく」動作するかを検証するテスト。パフォーマンス・セキュリティ・ユーザビリティなど。" },
+
+  // 第3章
+  { chapter:"第3章", term:"静的テスト",                reading:"Static Testing",      definition:"ソフトウェアを実行せずに成果物（コード・設計書・要件書など）を直接検査するテスト活動。レビューと静的解析が二本柱。" },
+  { chapter:"第3章", term:"インスペクション",          reading:"Inspection",          definition:"最も形式化されたレビュー技法。チェックリストと入口/出口基準を用い、モデレーターが進行する公式レビュー。" },
+  { chapter:"第3章", term:"ウォークスルー",            reading:"Walkthrough",         definition:"著者（作成者）が参加者を成果物に沿って案内しフィードバックを受ける、半形式的なレビュー技法。著者主導で実施される。" },
+  { chapter:"第3章", term:"テクニカルレビュー",        reading:"Technical Review",    definition:"技術的な品質・標準への適合を検討する、訓練された専門家によるレビュー技法。チェックリストを使用することが多い。" },
+  { chapter:"第3章", term:"非公式レビュー",            reading:"Informal Review",     definition:"特定のプロセス・構造を持たない最も軽量なレビュー形式。ペアプログラミングや机上確認もこれに含まれる。" },
+  { chapter:"第3章", term:"静的解析",                  reading:"Static Analysis",     definition:"コードや他の成果物を実行せずにツールを用いて自動的に分析し、欠陥・コード品質問題を検出する技法。" },
+  { chapter:"第3章", term:"入り口基準",                reading:"Entry Criteria / 開始基準", definition:"テストや作業を開始するために満たされるべき前提条件の集合。条件が整っていない場合は作業を開始すべきでない。" },
+  { chapter:"第3章", term:"出口基準",                  reading:"Exit Criteria / 終了基準", definition:"テストや作業が完了したとみなされるための条件の集合。達成されてもリリースできない場合は残存リスクとして記録する。" },
+  { chapter:"第3章", term:"モデレーター",              reading:"Moderator / ファシリテーター", definition:"インスペクションなどの形式的レビューを計画・進行する責任者。中立の立場でレビュープロセス全体に責任を持つ。" },
+  { chapter:"第3章", term:"欠陥検出率（DDP）",         reading:"Defect Detection Percentage", definition:"レビューで発見した欠陥 ÷（レビュー発見 + テスト発見）× 100%。レビューの有効性を示す指標。" },
+
+  // 第4章
+  { chapter:"第4章", term:"ブラックボックステスト技法", reading:"仕様ベーステスト",   definition:"テスト対象の内部構造を参照せず、仕様・要件に基づいてテストケースを設計する技法群。同値分割法・境界値分析などが代表例。" },
+  { chapter:"第4章", term:"ホワイトボックステスト技法", reading:"構造ベーステスト",   definition:"テスト対象の内部構造（コード・制御フロー）を参照してテストケースを設計する技法群。ステートメント/分岐カバレッジが代表例。" },
+  { chapter:"第4章", term:"同値分割法",                reading:"Equivalence Partitioning (EP)", definition:"入力データを同じように処理される「同値クラス」に分割し、各クラスから代表値をテストする技法。有効・無効の両クラスをテストする。" },
+  { chapter:"第4章", term:"境界値分析",                reading:"Boundary Value Analysis (BVA)", definition:"同値クラスの境界付近の値（境界値・境界外の値）を重点的にテストする技法。欠陥は境界付近に集中しやすい。" },
+  { chapter:"第4章", term:"デシジョンテーブルテスト",  reading:"Decision Table Testing", definition:"複数の条件の組み合わせとそれに対応するアクションを表形式で整理し、網羅的にテストする技法。ビジネスルールの検証に有効。" },
+  { chapter:"第4章", term:"状態遷移テスト",            reading:"State Transition Testing", definition:"システムの状態と状態遷移を図で表し各状態・遷移をテストする技法。全遷移カバレッジは全状態カバレッジより強力な基準。" },
+  { chapter:"第4章", term:"ユースケーステスト",        reading:"Use Case Testing",    definition:"ユーザーが目標を達成するための一連の操作シナリオをテストする技法。正常フローと代替・例外フローをカバーする。" },
+  { chapter:"第4章", term:"ステートメントカバレッジ",  reading:"命令網羅",            definition:"テスト対象コードの全ての実行可能なステートメントを少なくとも1回実行したかを示すカバレッジ指標。分岐カバレッジより弱い基準。" },
+  { chapter:"第4章", term:"分岐カバレッジ",            reading:"決定網羅 / Branch Coverage", definition:"全ての決定点（if文など）の真・偽の各分岐を少なくとも1回実行したかを示す指標。100%達成でステートメントカバレッジも100%になる。" },
+  { chapter:"第4章", term:"エラー推測",                reading:"Error Guessing",      definition:"テスターの経験・知識・直感をもとに欠陥が潜在しやすい箇所を予測し、テストケースを設計する経験ベース技法。" },
+  { chapter:"第4章", term:"探索的テスト",              reading:"Exploratory Testing", definition:"テスト対象の学習・テスト設計・テスト実行を同時並行で行い、得た情報をもとに次のテストを柔軟に調整していく技法。" },
+  { chapter:"第4章", term:"INVEST原則",                reading:"",                    definition:"良いユーザーストーリーの6特性。Independent（独立）・Negotiable（交渉可能）・Valuable（価値あり）・Estimable（見積もり可能）・Small（小さい）・Testable（テスト可能）の頭文字。" },
+  { chapter:"第4章", term:"受け入れ基準",              reading:"Acceptance Criteria", definition:"ユーザーストーリーが完成したとみなされる条件。ATDDでは受け入れテストの基礎となる。ビジネス代表者・開発者・テスト担当者が協力して作成する。" },
+
+  // 第5章
+  { chapter:"第5章", term:"テスト計画",                reading:"Test Plan",           definition:"テストの目的・範囲・アプローチ・リソース・スケジュールを定義したドキュメント。テスト活動全体の指針となる。" },
+  { chapter:"第5章", term:"テストの独立性",            reading:"Test Independence",   definition:"テスト担当者と開発担当者の分離度合い。独立性が高いほど客観的なテストができる一方、協調低下のデメリットもある。" },
+  { chapter:"第5章", term:"リスクベーステスト",        reading:"Risk-based Testing",  definition:"製品リスク（発生可能性×影響度）に基づいてテストの優先順位付けを行い、限られたリソースで最大のリスク軽減効果を得るアプローチ。" },
+  { chapter:"第5章", term:"製品リスク",                reading:"Product Risk",        definition:"テスト対象の機能・品質に関するリスク。欠陥の発生可能性と発生時の影響度で評価する。" },
+  { chapter:"第5章", term:"プロジェクトリスク",        reading:"Project Risk",        definition:"プロジェクトの目標達成を妨げる可能性があるリスク。スケジュール遅延・リソース不足・ステークホルダーの問題などが該当する。" },
+  { chapter:"第5章", term:"欠陥管理",                  reading:"Defect Management",   definition:"発見した欠陥を報告・追跡・分類・優先順位付けし、修正・確認まで管理するプロセス。欠陥ライフサイクルを含む。" },
+  { chapter:"第5章", term:"テストメトリクス",          reading:"Test Metrics",        definition:"テスト活動や品質の状態を定量的に測定するための指標。テストカバレッジ・欠陥密度・欠陥検出率・欠陥エスケープ率などが代表例。" },
+  { chapter:"第5章", term:"欠陥密度",                  reading:"Defect Density",      definition:"ソフトウェアの単位サイズ（1000行のコード・1機能ポイントなど）あたりの欠陥数。品質の比較・評価指標として使用される。" },
+  { chapter:"第5章", term:"ブロードバンド・デルファイ法", reading:"",                definition:"複数の専門家が個別に見積もりを行い、匿名で結果を共有・議論しながら合意に至るまで繰り返す推定技法。個人の偏見を排除し集合知を活用する。" },
+  { chapter:"第5章", term:"テスト進捗レポート",        reading:"",                    definition:"テスト活動の進捗状況・品質状態をステークホルダーに伝えるレポート。テスト実行状況・欠陥状況・カバレッジ・残存リスクなどを含む。" },
+
+  // 第6章
+  { chapter:"第6章", term:"テスト自動化",              reading:"Test Automation",     definition:"テストケースの実行・結果比較・レポート生成などをツールを使って自動化すること。繰り返し実施する回帰テストに特に有効。" },
+  { chapter:"第6章", term:"キャプチャ・リプレイ",      reading:"Capture/Replay",      definition:"人間のGUI操作を記録（キャプチャ）し自動再生（リプレイ）するテスト自動化手法。習得は容易だがGUI変更に脆弱でメンテナンスコストが高い。" },
+  { chapter:"第6章", term:"データ駆動テスト",          reading:"Data-driven Testing", definition:"テストロジック（スクリプト）とテストデータを分離し、外部ファイルからデータを読み込んで複数パターンをテストする手法。保守性が向上する。" },
+  { chapter:"第6章", term:"キーワード駆動テスト",      reading:"Keyword-driven Testing", definition:"テスト操作をキーワードで表現したテーブルを用いてテストを記述・実行する手法。プログラミング知識がなくてもテストを記述できる。" },
+  { chapter:"第6章", term:"CI/CD",                     reading:"継続的インテグレーション/継続的デリバリー", definition:"コードの変更のたびに自動でビルド・テスト・デプロイを行うパイプライン。品質フィードバックを迅速化する。" },
+  { chapter:"第6章", term:"テスト管理ツール",          reading:"Test Management Tool", definition:"テストケースの管理・実行計画・結果追跡・要件との紐付けを支援するツール。テストプロセスの可視化とレポート生成を支援する。" },
+  { chapter:"第6章", term:"静的解析ツール",            reading:"Static Analysis Tool", definition:"コードを実行せずにコード品質・標準適合性・セキュリティ問題を自動検出するツール。コードレビュー前の自動チェックとして有効。" },
+  { chapter:"第6章", term:"偽陽性",                    reading:"False Positive",      definition:"ツールが「問題あり」と報告したが、実際には問題ではないもの。多いとツールへの信頼が低下しノイズとなる。" },
+  { chapter:"第6章", term:"偽陰性",                    reading:"False Negative",      definition:"実際には問題があるのに、ツールが「問題なし」と報告してしまうもの。見逃しにつながるため特に危険。" },
+  { chapter:"第6章", term:"ROI（投資対効果）",         reading:"Return on Investment", definition:"ツール導入コスト（購入・導入・トレーニング・保守）と効果（効率化・品質向上・コスト削減）を比較した指標。" },
+  { chapter:"第6章", term:"パイロット導入",            reading:"Pilot Project",       definition:"ツールを全体展開する前に小規模プロジェクトで試験的に導入し、効果と問題点を評価すること。導入リスクを最小化できる。" },
+];
+
+// ══════════════════════════════
+//  LIST VIEW
+// ══════════════════════════════
+let currentFilter = 'all';
+
+function setFilter(value, btn) {
+  currentFilter = value;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const query = document.getElementById('search-input').value.trim().toLowerCase();
+  let filtered = currentFilter === 'all' ? words : words.filter(w => w.chapter === currentFilter);
+  if (query) filtered = filtered.filter(w =>
+    w.term.toLowerCase().includes(query) || w.definition.toLowerCase().includes(query)
+  );
+
+  document.getElementById('word-count').textContent = `${filtered.length} 件の用語`;
+
+  const grid = document.getElementById('word-grid');
+  grid.innerHTML = '';
+  filtered.forEach(w => {
+    const meta = chapterMeta[w.chapter];
+    const card = document.createElement('div');
+    card.className = `word-card ${meta.cls}`;
+    card.innerHTML = `
+      <div class="term">${w.term}</div>
+      ${w.reading ? `<div class="reading">${w.reading}</div>` : ''}
+      <span class="chapter-tag">${w.chapter}: ${meta.label}</span>
+      <div class="definition">${w.definition}</div>
+      <div class="toggle-hint">▼ タップして説明を表示</div>`;
+    card.addEventListener('click', () => card.classList.toggle('open'));
+    grid.appendChild(card);
+  });
+}
+
+// ══════════════════════════════
+//  QUIZ VIEW
+// ══════════════════════════════
+let quizQuestions = [], qIndex = 0, qScore = 0, qAnswered = false, lastSettings = null;
+
+function startQuiz() {
+  const cat      = document.getElementById('q-category').value;
+  const countVal = document.getElementById('q-count').value;
+  const mode     = document.getElementById('q-mode').value;
+
+  let pool = cat === 'all' ? words : words.filter(w => w.chapter === cat);
+  if (pool.length < 4) { alert('このカテゴリの単語数が少なすぎます（最低4語必要）。'); return; }
+
+  pool = [...pool].sort(() => Math.random() - 0.5);
+  const count = countVal === 'all' ? pool.length : Math.min(parseInt(countVal), pool.length);
+  quizQuestions = pool.slice(0, count).map(w => buildQuestion(w, pool, mode));
+  qIndex = 0; qScore = 0; qAnswered = false;
+  lastSettings = { cat, countVal, mode };
+
+  document.getElementById('quiz-settings').style.display  = 'none';
+  document.getElementById('quiz-result').style.display    = 'none';
+  document.getElementById('quiz-progress').style.display  = 'block';
+  renderQuestion();
+}
+
+function buildQuestion(word, pool, mode) {
+  const others = pool.filter(w => w.term !== word.term).sort(() => Math.random() - 0.5).slice(0, 3);
+  if (mode === 'term2def') {
+    const correct = word.definition;
+    const choices = [correct, ...others.map(w => w.definition)].sort(() => Math.random() - 0.5);
+    return { catLabel: `${word.chapter}: ${chapterMeta[word.chapter].label}`, catColor: chapterMeta[word.chapter].color, question: word.term, hint: 'この用語の説明として正しいものを選んでください', correct, choices };
+  } else {
+    const correct = word.term;
+    const choices = [correct, ...others.map(w => w.term)].sort(() => Math.random() - 0.5);
+    return { catLabel: `${word.chapter}: ${chapterMeta[word.chapter].label}`, catColor: chapterMeta[word.chapter].color, question: word.definition, hint: 'この説明に当てはまる用語を選んでください', correct, choices };
+  }
+}
+
+function renderQuestion() {
+  qAnswered = false;
+  const q = quizQuestions[qIndex];
+  const total = quizQuestions.length;
+
+  document.getElementById('q-progress-text').textContent = `問題 ${qIndex + 1} / ${total}`;
+  document.getElementById('q-score-text').textContent    = `正解: ${qScore}`;
+  document.getElementById('q-pbar').style.width = (qIndex / total * 100) + '%';
+
+  const tag = document.getElementById('q-cat-tag');
+  tag.textContent = q.catLabel;
+  tag.style.background = q.catColor;
+
+  document.getElementById('q-question').textContent = q.question;
+  document.getElementById('q-hint').textContent     = q.hint;
+
+  const choicesDiv = document.getElementById('q-choices');
+  choicesDiv.innerHTML = '';
+  q.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice;
+    btn.addEventListener('click', () => selectAnswer(btn, choice, q));
+    choicesDiv.appendChild(btn);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'none';
+  fb.className = 'quiz-feedback';
+
+  document.getElementById('q-next-btn').classList.add('hidden');
+  document.getElementById('q-finish-btn').classList.add('hidden');
+}
+
+function selectAnswer(btn, choice, q) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const isCorrect = choice === q.correct;
+  if (isCorrect) qScore++;
+
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.correct) b.classList.add(isCorrect ? 'correct' : 'reveal');
+  });
+  if (!isCorrect) btn.classList.add('wrong');
+
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'block';
+  fb.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.getElementById('q-feedback-title').textContent = isCorrect ? '⭕ 正解！' : '❌ 不正解';
+  document.getElementById('q-feedback-body').textContent  = isCorrect ? '' : `正解: ${q.correct}`;
+  document.getElementById('q-score-text').textContent = `正解: ${qScore}`;
+
+  const isLast = qIndex === quizQuestions.length - 1;
+  document.getElementById(isLast ? 'q-finish-btn' : 'q-next-btn').classList.remove('hidden');
+}
+
+function nextQuestion() { qIndex++; renderQuestion(); window.scrollTo(0, 0); }
+
+function showResult() {
+  const total = quizQuestions.length;
+  const pct   = Math.round(qScore / total * 100);
+  document.getElementById('quiz-progress').style.display = 'none';
+  document.getElementById('quiz-result').style.display   = 'block';
+  document.getElementById('r-score').textContent = `${qScore} / ${total}`;
+  document.getElementById('r-pct').textContent   = `正解率 ${pct}%`;
+  document.getElementById('r-emoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  window.scrollTo(0, 0);
+}
+
+function retryQuiz()      { document.getElementById('quiz-result').style.display = 'none'; startQuiz(); }
+function backToSettings() { document.getElementById('quiz-result').style.display = 'none'; document.getElementById('quiz-settings').style.display = 'block'; }
+function quitQuiz()       { if (confirm('クイズをやめて設定に戻りますか？')) { document.getElementById('quiz-progress').style.display = 'none'; document.getElementById('quiz-settings').style.display = 'block'; } }
+
+// ══════════════════════════════
+//  TAB SWITCH
+// ══════════════════════════════
+function switchTab(tab) {
+  document.getElementById('tab-list').classList.toggle('active', tab === 'list');
+  document.getElementById('tab-quiz').classList.toggle('active', tab === 'quiz');
+  document.getElementById('list-view').style.display  = tab === 'list' ? 'block' : 'none';
+  document.getElementById('quiz-view').style.display  = tab === 'quiz' ? 'block' : 'none';
+}
+
+renderList();
+</script>
+</body>
+</html>
