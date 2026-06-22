@@ -5,39 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSTQB FL 学習アプリ</title>
     <style>
-        * {
-            box-sizing: border-box;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: #f0f4f8; color: #333; min-height: 100vh; }
+
+        header {
+            background: linear-gradient(135deg, #43a047 0%, #1b5e20 100%);
+            color: white; padding: 16px 24px; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2); position: relative;
         }
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f4;
-            min-height: 100vh;
+        header h1 { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+        header p  { font-size: 12px; opacity: 0.9; }
+        .header-nav { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+        .header-nav a {
+            color: white; text-decoration: none; font-size: 13px; font-weight: 600;
+            background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.4); transition: background 0.2s; white-space: nowrap;
         }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-        }
+        .header-nav a:hover { background: rgba(255,255,255,0.35); }
+
+        .container { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
 
         /* カード共通 */
         .card {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            background: white;
+            padding: 28px 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
         }
-        .card h2 {
-            color: #333;
-            margin-top: 0;
-            margin-bottom: 8px;
-        }
-        .card p {
-            color: #666;
-            font-size: 14px;
-            margin-top: 0;
-            margin-bottom: 20px;
-        }
+        .card h2 { color: #1a2a1a; margin-top: 0; margin-bottom: 8px; font-size: 17px; font-weight: 700; }
+        .card p  { color: #666; font-size: 14px; margin-top: 0; margin-bottom: 20px; }
 
         /* セットアップ画面 */
         #setup-area { text-align: center; }
@@ -49,246 +46,153 @@
             margin-bottom: 20px;
         }
         .chapter-btn {
-            background-color: white;
-            color: #1976D2;
-            border: 2px solid #1976D2;
+            background: white;
+            border: 2px solid #ddd;
             padding: 14px 8px;
-            border-radius: 6px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 15px;
-            font-weight: bold;
-            transition: background-color 0.2s, color 0.2s;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.2s;
+            color: #555;
+            line-height: 1.4;
         }
-        .chapter-btn:hover {
-            background-color: #1976D2;
-            color: white;
-        }
-        .chapter-btn small {
-            display: block;
-            font-size: 11px;
-            font-weight: normal;
-            margin-top: 4px;
-            opacity: 0.75;
-        }
+        .chapter-btn.ch1 { border-color: #4a90d9; color: #4a90d9; }
+        .chapter-btn.ch1:hover { background: #4a90d9; color: white; }
+        .chapter-btn.ch2 { border-color: #28a745; color: #28a745; }
+        .chapter-btn.ch2:hover { background: #28a745; color: white; }
+        .chapter-btn.ch3 { border-color: #6f42c1; color: #6f42c1; }
+        .chapter-btn.ch3:hover { background: #6f42c1; color: white; }
+        .chapter-btn.ch4 { border-color: #e83e8c; color: #e83e8c; }
+        .chapter-btn.ch4:hover { background: #e83e8c; color: white; }
+        .chapter-btn.ch5 { border-color: #fd7e14; color: #fd7e14; }
+        .chapter-btn.ch5:hover { background: #fd7e14; color: white; }
+        .chapter-btn.ch6 { border-color: #20c997; color: #20c997; }
+        .chapter-btn.ch6:hover { background: #20c997; color: white; }
+        .chapter-btn small { display: block; font-size: 11px; font-weight: normal; margin-top: 4px; opacity: 0.8; }
 
         .divider {
-            color: #aaa;
-            font-size: 13px;
-            margin: 16px 0;
-            position: relative;
+            color: #aaa; font-size: 13px; margin: 16px 0; position: relative;
         }
         .divider::before, .divider::after {
-            content: '';
-            display: inline-block;
-            width: 80px;
-            height: 1px;
-            background: #ddd;
-            vertical-align: middle;
-            margin: 0 10px;
+            content: ''; display: inline-block; width: 80px; height: 1px;
+            background: #ddd; vertical-align: middle; margin: 0 10px;
         }
 
         .random-btn {
-            background-color: #ff9800;
-            color: white;
-            border: none;
-            padding: 14px 40px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: background-color 0.2s;
+            display: inline-block;
+            background: linear-gradient(135deg, #43a047, #1b5e20);
+            color: white; border: none; padding: 14px 40px; border-radius: 10px;
+            cursor: pointer; font-size: 15px; font-weight: 700; transition: all 0.2s;
         }
-        .random-btn:hover {
-            background-color: #e65100;
-        }
+        .random-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,160,71,0.4); }
 
         /* 問題数選択画面 */
         #count-area { display: none; text-align: center; }
 
-        .count-options {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
+        .count-options { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 20px; }
         .count-btn {
-            background-color: white;
-            color: #ff9800;
-            border: 2px solid #ff9800;
-            padding: 12px 28px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: background-color 0.2s, color 0.2s;
+            background: white; color: #43a047; border: 2px solid #43a047;
+            padding: 12px 28px; border-radius: 8px; cursor: pointer;
+            font-size: 15px; font-weight: 700; transition: all 0.2s;
         }
-        .count-btn:hover {
-            background-color: #ff9800;
-            color: white;
-        }
-        .back-btn {
-            background: none;
-            border: none;
-            color: #1976D2;
-            cursor: pointer;
-            font-size: 14px;
-            text-decoration: underline;
-            padding: 0;
-        }
+        .count-btn:hover { background: #43a047; color: white; }
+        .back-btn { background: none; border: none; color: #43a047; cursor: pointer; font-size: 14px; text-decoration: underline; padding: 0; }
 
         /* 進捗バー */
-        #progress-area {
-            margin-bottom: 16px;
-            display: none;
-        }
-        #progress-label {
-            font-size: 14px;
-            color: #555;
-            margin-bottom: 6px;
-        }
-        #progress-bar-bg {
-            background-color: #ddd;
-            border-radius: 6px;
-            height: 10px;
-        }
-        #progress-bar {
-            background-color: #4CAF50;
-            border-radius: 6px;
-            height: 10px;
-            width: 0%;
-            transition: width 0.3s;
-        }
+        #progress-area { margin-bottom: 16px; display: none; }
+        #progress-label { font-size: 14px; color: #555; margin-bottom: 6px; }
+        #progress-bar-bg { background: #e0e0e0; border-radius: 6px; height: 8px; }
+        #progress-bar { background: linear-gradient(90deg, #43a047, #1b5e20); border-radius: 6px; height: 8px; width: 0%; transition: width 0.3s; }
 
         /* 章バッジ */
         #chapter-badge {
-            display: inline-block;
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            font-size: 13px;
-            font-weight: bold;
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin-bottom: 12px;
+            display: inline-block; font-size: 12px; font-weight: 700; color: white;
+            padding: 3px 12px; border-radius: 20px; margin-bottom: 12px; background: #43a047;
         }
+        #chapter-badge.ch1 { background: #4a90d9; }
+        #chapter-badge.ch2 { background: #28a745; }
+        #chapter-badge.ch3 { background: #6f42c1; }
+        #chapter-badge.ch4 { background: #e83e8c; }
+        #chapter-badge.ch5 { background: #fd7e14; }
+        #chapter-badge.ch6 { background: #20c997; }
 
         /* 問題カード */
         #question-card { display: none; }
-        #question-text {
-            font-size: 16px;
-            font-weight: bold;
-            color: #222;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
+        #question-text { font-size: 16px; font-weight: 700; color: #1a2a1a; margin-bottom: 20px; line-height: 1.6; }
         .option-label {
-            display: block;
-            padding: 10px 14px;
-            margin-bottom: 8px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: border-color 0.2s, background-color 0.2s;
-            line-height: 1.5;
+            display: block; padding: 12px 16px; margin-bottom: 10px;
+            border: 2px solid #e0e0e0; border-radius: 10px; cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+            line-height: 1.5; font-size: 14px; color: #333;
         }
-        .option-label:hover {
-            border-color: #4CAF50;
-            background-color: #f9fff9;
-        }
+        .option-label:hover { border-color: #43a047; background-color: #f1f8e9; }
         .option-label.answered { pointer-events: none; }
-        .option-label.correct   { border-color: #4CAF50; background-color: #e8f5e9; }
-        .option-label.wrong     { border-color: #e53935; background-color: #ffebee; }
-        .option-label.show-correct { border-color: #4CAF50; background-color: #e8f5e9; }
+        .option-label.correct   { border-color: #28a745; background-color: #d4edda; color: #155724; font-weight: 600; }
+        .option-label.wrong     { border-color: #dc3545; background-color: #f8d7da; color: #721c24; }
+        .option-label.show-correct { border-color: #28a745; background-color: #d4edda; color: #155724; }
 
         /* ボタン */
         .btn {
-            color: white;
-            padding: 10px 24px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 15px;
-            margin-top: 16px;
+            color: white; padding: 12px 24px; border: none; border-radius: 10px;
+            cursor: pointer; font-size: 14px; font-weight: 700; margin-top: 16px; transition: all 0.2s;
         }
+        #next-btn    { background: linear-gradient(135deg, #1a2a1a, #37474f); display: none; }
+        #next-btn:hover { opacity: 0.9; }
+        #finish-btn  { background: linear-gradient(135deg, #43a047, #1b5e20); display: none; }
+        #finish-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,160,71,0.4); }
+        #quit-btn { background: none; border: none; color: #aaa; cursor: pointer; font-size: 13px; text-decoration: underline; margin-top: 16px; margin-left: 12px; padding: 0; }
+        #quit-btn:hover { color: #dc3545; }
 
-        #next-btn    { background-color: #1976D2; display: none; }
-        #next-btn:hover { background-color: #1565C0; }
-        #finish-btn  { background-color: #ff9800; display: none; }
-        #finish-btn:hover { background-color: #e65100; }
-        #quit-btn {
-            background: none;
-            border: none;
-            color: #aaa;
-            cursor: pointer;
-            font-size: 13px;
-            text-decoration: underline;
-            margin-top: 16px;
-            margin-left: 12px;
-            padding: 0;
-        }
-        #quit-btn:hover { color: #e53935; }
-
-        /* 結果エリア */
+        /* 回答結果エリア */
         #result-area {
-            margin-top: 20px;
-            padding: 16px 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            display: none;
+            margin-top: 0; padding: 16px 20px; background: white; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; margin-bottom: 16px;
         }
-        #judgment { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
-        #judgment.correct { color: #2e7d32; }
-        #judgment.wrong   { color: #c62828; }
+        #judgment { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+        #judgment.correct { color: #155724; }
+        #judgment.wrong   { color: #721c24; }
         #explanation { color: #555; line-height: 1.7; font-size: 14px; }
 
         /* 最終スコア */
         #score-area { display: none; text-align: center; }
         #score-emoji  { font-size: 52px; margin-bottom: 8px; }
-        #score-number { font-size: 48px; font-weight: bold; color: #4CAF50; }
-        #score-detail { color: #666; margin-top: 8px; }
-        #score-message { font-size: 15px; font-weight: bold; margin: 10px 0 20px; }
-        .score-btn-group {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
+        #score-number { font-size: 48px; font-weight: 900; color: #43a047; margin-bottom: 4px; }
+        #score-detail { color: #666; margin-bottom: 8px; }
+        #score-message { font-size: 15px; font-weight: 700; margin: 10px 0 20px; }
+        .score-btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
         /* 章ごとの内訳 */
         #chapter-breakdown { margin: 16px 0 20px; text-align: left; }
-        .breakdown-title { font-size: 13px; font-weight: bold; color: #555; margin-bottom: 10px; }
+        .breakdown-title { font-size: 13px; font-weight: 700; color: #555; margin-bottom: 10px; }
         .breakdown-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
         .breakdown-label { font-size: 12px; color: #555; min-width: 42px; }
-        .breakdown-bar-wrap { flex: 1; background: #eee; border-radius: 4px; height: 10px; overflow: hidden; }
-        .breakdown-bar { height: 10px; border-radius: 4px; transition: width 0.4s; }
+        .breakdown-bar-wrap { flex: 1; background: #eee; border-radius: 4px; height: 8px; overflow: hidden; }
+        .breakdown-bar { height: 8px; border-radius: 4px; transition: width 0.4s; }
         .breakdown-score { font-size: 12px; color: #555; min-width: 90px; text-align: right; }
 
         /* 間違えた問題ボタン */
-        #wrong-retry-btn { background-color: #e53935; display: none; }
-        #wrong-retry-btn:hover { background-color: #b71c1c; }
+        #wrong-retry-btn { background: #dc3545; display: none; }
+        #wrong-retry-btn:hover { background: #b71c1c; }
 
         /* 学習履歴 */
-        #history-area { margin-top: 24px; }
-        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: bold; color: #555; }
+        #history-area { margin-top: 24px; text-align: left; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #555; }
         .clear-history-btn { background: none; border: none; color: #aaa; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
-        .clear-history-btn:hover { color: #e53935; }
-        .history-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #f9f9f9; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+        .clear-history-btn:hover { color: #dc3545; }
+        .history-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
         .history-emoji { font-size: 16px; min-width: 20px; }
         .history-meta { flex: 1; color: #666; }
-        .history-score { font-weight: bold; white-space: nowrap; }
+        .history-score { font-weight: 700; white-space: nowrap; }
     </style>
 </head>
 <body>
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-        <h1 style="margin:0;">JSTQB Foundation Level 学習アプリ</h1>
-        <a href="words.html" style="padding:8px 16px; background:#4CAF50; color:white; text-decoration:none; border-radius:6px; font-size:14px;">📚 単語帳へ</a>
-    </div>
-    <p style="margin: 4px 0 16px; font-size: 13px;">
-        <a href="https://jstqb.jp/dl/JSTQB-SyllabusFoundation_VersionV40.J02.pdf" target="_blank" style="color: #1976D2;">
-            📄 シラバス（PDF）を開く
-        </a>
-    </p>
+<header>
+  <div class="header-nav"><a href="words.html">📚 単語帳へ</a></div>
+  <h1>📝 JSTQB FL 問題集</h1>
+  <p>Foundation Level v4.0 ― 全章対応問題演習</p>
+</header>
+<div class="container">
 
     <!-- 章選択画面 -->
     <div id="setup-area" class="card">
@@ -339,11 +243,13 @@
         <div id="score-message"></div>
         <div id="chapter-breakdown"></div>
         <div class="score-btn-group">
-            <button class="btn" onclick="showSetup()" style="background-color:#1976D2;">章選択に戻る</button>
-            <button class="btn" id="retry-btn" style="background-color:#4CAF50;">もう一度</button>
+            <button class="btn" onclick="showSetup()" style="background:linear-gradient(135deg,#1a2a1a,#37474f)">章選択に戻る</button>
+            <button class="btn" id="retry-btn" style="background:linear-gradient(135deg,#43a047,#1b5e20)">もう一度</button>
             <button class="btn" id="wrong-retry-btn">間違えた問題を再挑戦</button>
         </div>
     </div>
+
+</div><!-- /container -->
 
     <script>
 const allQuestions = [
@@ -413,7 +319,7 @@ const allQuestions = [
 
   {
     "chapter": "第1章",
-    "question": "「検証（Verification）」と「妥当性確認（Validation）」の違いとして正しいものはどれか？",
+    "question": "「検証」と「妥当性確認」の違いとして正しいものはどれか？",
     "options": {
       "a": "検証はソフトウェアを実行して動作を確認し、妥当性確認はドキュメントをレビューする",
       "b": "検証は「仕様通りに作られているか」を確認し、妥当性確認は「ユーザーのニーズを満たしているか」を確認する",
@@ -437,7 +343,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストの7原則「テストの弱化（殺虫剤のパラドックス）」への対策として最も適切なものはどれか？",
+    "question": "テストの7原則「テストの弱化」への対策として最も適切なものはどれか？",
     "options": {
       "a": "テスト自動化を導入して同じテストを繰り返し高速実行する",
       "b": "テストケースを定期的に見直し、新しいテストケースを追加・変更する",
@@ -461,7 +367,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストウェア（Testware）に含まれるものとして正しいものはどれか？",
+    "question": "テストウェアに含まれるものとして正しいものはどれか？",
     "options": {
       "a": "ソースコード、設計ドキュメント、コーディング規約",
       "b": "プロジェクト計画書、ステークホルダー管理台帳、予算書",
@@ -473,7 +379,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストと品質保証（QA）の関係として正しいものはどれか？",
+    "question": "テストと品質保証の関係として正しいものはどれか？",
     "options": {
       "a": "テストとQAは全く同じ意味であり、区別する必要はない",
       "b": "テストはプロダクトの品質評価に焦点を当てた活動であり、QAは適切なプロセスを実施することでプロダクト品質を向上させるプロセス指向の活動である",
@@ -533,7 +439,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "「テストベース（Test Basis）」の例として正しいものはどれか？",
+    "question": "「テストベース」の例として正しいものはどれか？",
     "options": {
       "a": "テストケース、テストスクリプト、テストデータ",
       "b": "要件仕様書、設計ドキュメント、リスク分析結果、ユーザーストーリー",
@@ -581,7 +487,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テスト担当者に求められる「ジェネリックスキル（汎用スキル）」として最も適切なものはどれか？",
+    "question": "テスト担当者に求められる「ジェネリックスキル」として最も適切なものはどれか？",
     "options": {
       "a": "特定のプログラミング言語の熟達度のみ",
       "b": "コミュニケーション能力、批判的・分析的思考、好奇心、結果への注目、チームワーク",
@@ -641,7 +547,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "独立したテスト（テスト担当者が開発者と異なる）の主な利点として正しいものはどれか？",
+    "question": "独立したテストの主な利点として正しいものはどれか？",
     "options": {
       "a": "独立したテスターは開発者より常にテスト能力が高い",
       "b": "開発者が陥りがちな思い込みや確証バイアスを避け、欠陥を客観的に発見しやすくなる",
@@ -653,7 +559,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストの「開始基準（Entry Criteria）」の例として最も適切なものはどれか？",
+    "question": "テストの「開始基準」の例として最も適切なものはどれか？",
     "options": {
       "a": "テストカバレッジが90%に達した",
       "b": "テスト環境が整備され、テスト対象がインストール可能な状態になっており、テストケースがレビューされている",
@@ -665,7 +571,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストの7原則「テストの弱化（殺虫剤のパラドックス）」が実際に起こった例として正しいものはどれか？",
+    "question": "テストの7原則「テストの弱化」が実際に起こった例として正しいものはどれか？",
     "options": {
       "a": "バグを修正するたびに新しいバグが増える現象",
       "b": "同じ回帰テストスイートを数ヶ月繰り返し実行したが、新たな欠陥が一切発見されなくなった",
@@ -797,7 +703,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "環境要因（放射線・電磁波など）によって引き起こされる問題はどのように分類されるか？",
+    "question": "環境要因によって引き起こされる問題はどのように分類されるか？",
     "options": {
       "a": "人間のエラーによって混入した欠陥（バグ）として分類される",
       "b": "故障（フェイルア）の一種として分類されるが、コードの欠陥が原因ではない場合がある",
@@ -857,7 +763,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テストの7原則「早期テスト（シフトレフト）」とシフトレフトアプローチの関係として正しいものはどれか？",
+    "question": "テストの7原則「早期テスト」とシフトレフトアプローチの関係として正しいものはどれか？",
     "options": {
       "a": "シフトレフトは7原則とは無関係の独立した概念である",
       "b": "7原則の「早期テスト」はテスト活動をSDLCの早い段階に移動させることを推奨しており、これはシフトレフトの考え方と一致している",
@@ -929,7 +835,7 @@ const allQuestions = [
   },
   {
     "chapter": "第1章",
-    "question": "テスト活動の成果物（アーティファクト）として正しいものはどれか？",
+    "question": "テスト活動の成果物として正しいものはどれか？",
     "options": {
       "a": "テスト計画書、テストケース、欠陥レポート、テスト完了レポート",
       "b": "ソースコード、実行形式ファイル、デプロイ手順書",
@@ -944,12 +850,24 @@ const allQuestions = [
   // 第2章：ソフトウェア開発ライフサイクル全体を通してのテスト
   // ==========================================
   {
+    "chapter": "第1章",
+    "question": "テスト独立性のレベルについて、独立性が低い順から高い順に正しく並んでいるものはどれか？",
+    "options": {
+      "a": "開発者自身が自分のコードをテストする → 同じチームの別の開発者がテストする → 組織内の独立したテストチームがテストする → 外部組織のテスト担当者がテストする",
+      "b": "外部組織のテスト担当者がテストする → 組織内の独立したテストチームがテストする → 別の開発者がテストする → 開発者自身がテストする",
+      "c": "組織内の独立したテストチーム → 外部組織 → 別の開発者 → 開発者自身",
+      "d": "テストの独立性にはレベルの違いはなく、誰が実施しても独立性は同等である"
+    },
+    "answer": "a",
+    "explanation": "JSTQB FL v4.0では、テスト独立性を4段階で定義しています。①開発者が自分のコードをテスト（独立性なし）→ ②同一チームの別の開発者がテスト → ③組織内の独立したテストチームがテスト → ④外部組織のテスト担当者がテスト（最高の独立性）。独立性が高いほど客観的な欠陥発見が期待できますが、コスト増加や開発チームとの協調低下というトレードオフがあります。"
+  },
+  {
     "chapter": "第2章",
     "question": "V字モデルにおけるテストレベルと開発の対応として、一般的に正しいものはどれか？",
     "options": {
       "a": "要件定義 ＝ コンポーネントテスト",
       "b": "システム設計 ＝ 受け入れテスト",
-      "c": "詳細設計（コンポーネント設計） ＝ コンポーネントテスト",
+      "c": "詳細設計 ＝ コンポーネントテスト",
       "d": "コーディング ＝ システムテスト"
     },
     "answer": "c",
@@ -957,7 +875,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "機能テスト（Functional Testing）に関する説明として正しいものはどれか？",
+    "question": "機能テストに関する説明として正しいものはどれか？",
     "options": {
       "a": "システムの内部構造やコードのロジックに基づいてテストケースを設計する",
       "b": "「システムが何をするか」を評価するテストであり、すべてのテストレベルで実行できる",
@@ -969,7 +887,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "回帰テスト（リグレッションテスト）の主な目的はどれか？",
+    "question": "回帰テストの主な目的はどれか？",
     "options": {
       "a": "見つかった欠陥が正しく修正されたことを確認すること",
       "b": "ソフトウェアのパフォーマンスの限界を測定すること",
@@ -993,7 +911,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "メンテナンステスト（保守テスト）がトリガーされる主な理由として適切でないものはどれか？",
+    "question": "メンテナンステストがトリガーされる主な理由として適切でないものはどれか？",
     "options": {
       "a": "オペレーティングシステムのアップグレード（環境の移行）",
       "b": "本番環境で発見された欠陥の修正",
@@ -1006,7 +924,7 @@ const allQuestions = [
 
   {
     "chapter": "第2章",
-    "question": "コンポーネントテスト（ユニットテスト）の特徴として正しいものはどれか？",
+    "question": "コンポーネントテストの特徴として正しいものはどれか？",
     "options": {
       "a": "システム全体を対象とし、エンドツーエンドの動作を検証する",
       "b": "個々のコンポーネントを単独でテストし、通常は開発担当者が開発環境で実施する",
@@ -1018,7 +936,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "テスト駆動開発（TDD）の進め方として正しいものはどれか？",
+    "question": "テスト駆動開発の進め方として正しいものはどれか？",
     "options": {
       "a": "まず実装コードを書き、次にテストケースを書き、最後にリファクタリングする",
       "b": "まずテストケースを書き、そのテストを満たすようにコードを実装し、その後リファクタリングする",
@@ -1030,7 +948,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "シフトレフト（Shift Left）アプローチの主な目的はどれか？",
+    "question": "シフトレフトアプローチの主な目的はどれか？",
     "options": {
       "a": "テスト担当者の作業をプロジェクトの後半に集中させることで、完成したシステムを効率的にテストする",
       "b": "SDLCの早い段階でテストを行い、欠陥を早期に発見してコストを削減する",
@@ -1054,7 +972,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "DevOpsにおけるCI（継続的インテグレーション）がテストに与える主な利点はどれか？",
+    "question": "DevOpsにおけるCIがテストに与える主な利点はどれか？",
     "options": {
       "a": "テスト担当者が不要になり、開発者だけでシステムを完成させることができる",
       "b": "コードの変更をリポジトリにサブミットする際に自動テストが実行され、コード品質への迅速なフィードバックが得られる",
@@ -1102,10 +1020,10 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "コンポーネントテスト（ユニットテスト）のテスト対象として適切なものはどれか？",
+    "question": "コンポーネントテストのテスト対象として適切なものはどれか？",
     "options": {
       "a": "システム全体のエンドツーエンドの動作",
-      "b": "個々のソフトウェアコンポーネント（モジュール・クラス・関数など）を単独でテストする",
+      "b": "個々のソフトウェアコンポーネントを単独でテストする",
       "c": "外部システムとのインターフェースの動作",
       "d": "ユーザーがシステムを操作する際の業務フロー全体"
     },
@@ -1126,7 +1044,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "テストハーネスにおける「スタブ（Stub）」と「ドライバ（Driver）」の違いとして正しいものはどれか？",
+    "question": "テストハーネスにおける「スタブ」と「ドライバ」の違いとして正しいものはどれか？",
     "options": {
       "a": "スタブとドライバは全く同じ役割であり、どちらを使っても結果は変わらない",
       "b": "スタブはテスト対象コンポーネントから呼ばれる下位コンポーネントの代替物であり、ドライバはテスト対象を呼び出す上位コンポーネントの代替物である",
@@ -1198,7 +1116,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "UAT（ユーザー受け入れテスト）の主な目的はどれか？",
+    "question": "UATの主な目的はどれか？",
     "options": {
       "a": "システムの内部ロジックの正確性を開発者が確認する",
       "b": "システムがユーザーのビジネスニーズ・要件・実際の業務プロセスを満たしているかをユーザーが確認する",
@@ -1210,7 +1128,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "OAT（運用受け入れテスト）で確認する主な内容として正しいものはどれか？",
+    "question": "OATで確認する主な内容として正しいものはどれか？",
     "options": {
       "a": "エンドユーザーがシステムの機能を業務で利用できるか",
       "b": "システムの運用・保守（バックアップ・リカバリ・ユーザー管理・監視など）が可能かをシステム管理者が確認する",
@@ -1248,7 +1166,7 @@ const allQuestions = [
     "chapter": "第2章",
     "question": "非機能テストの種類として含まれないものはどれか？",
     "options": {
-      "a": "パフォーマンス（性能）テスト",
+      "a": "パフォーマンステスト",
       "b": "セキュリティテスト",
       "c": "機能要件の充足性確認テスト",
       "d": "ユーザビリティ（使用性）テスト"
@@ -1258,7 +1176,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "ホワイトボックステスト（構造テスト）が特に有効な状況として正しいものはどれか？",
+    "question": "ホワイトボックステストが特に有効な状況として正しいものはどれか？",
     "options": {
       "a": "ユーザーがシステムの内部構造を知らずに操作するシナリオを検証したい場合",
       "b": "コードのすべての分岐や命令が少なくとも1回実行されているか確認したい場合",
@@ -1270,7 +1188,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "確認テスト（Confirmation Testing）と回帰テスト（Regression Testing）の主な違いはどれか？",
+    "question": "確認テストと回帰テストの主な違いはどれか？",
     "options": {
       "a": "確認テストは新機能の検証であり、回帰テストは非機能要件の検証である",
       "b": "確認テストは修正された欠陥が正しく修正されたことを確認し、回帰テストは変更によって意図しない影響が生じていないかを確認する",
@@ -1330,7 +1248,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "BDD（振る舞い駆動開発）の特徴として正しいものはどれか？",
+    "question": "BDDの特徴として正しいものはどれか？",
     "options": {
       "a": "BDDはコードのカバレッジを最大化することを目的とした開発手法である",
       "b": "「Given-When-Then」形式で受け入れ基準を記述し、ビジネス代表者・開発者・テスト担当者が協力して仕様を作成する",
@@ -1342,7 +1260,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "ATDD（受け入れテスト駆動開発）の説明として正しいものはどれか？",
+    "question": "ATDDの説明として正しいものはどれか？",
     "options": {
       "a": "開発完了後に受け入れテストを実施する従来の手法のことである",
       "b": "受け入れテストケースを実装前に作成し、それを実装の目標として開発を進めるアプローチ",
@@ -1414,7 +1332,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "アジャイル開発でリグレッション（回帰）テストが特に重要な理由はどれか？",
+    "question": "アジャイル開発でリグレッションテストが特に重要な理由はどれか？",
     "options": {
       "a": "アジャイル開発では欠陥が発生しないから",
       "b": "スプリントごとに機能が追加・変更され、既存機能への影響を毎回確認する必要があるから",
@@ -1426,7 +1344,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "「スモークテスト（サニティテスト）」のシステムテストにおける位置づけとして正しいものはどれか？",
+    "question": "「スモークテスト」のシステムテストにおける位置づけとして正しいものはどれか？",
     "options": {
       "a": "スモークテストはシステムの詳細な機能を包括的にテストする完全なテスト実行のことである",
       "b": "スモークテストはビルドまたはシステムの基本的な機能が動作するかを簡単に確認するための浅く広いテストで、詳細なテストを続けるか判断するために行う",
@@ -1438,7 +1356,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "シーケンシャル（ウォーターフォール）開発モデルの主な欠点として正しいものはどれか？",
+    "question": "シーケンシャル開発モデルの主な欠点として正しいものはどれか？",
     "options": {
       "a": "スプリントが短すぎるため品質確保が困難",
       "b": "開発後期になるまで動作するソフトウェアが得られず、欠陥の発見が遅くなりやすい",
@@ -1486,7 +1404,7 @@ const allQuestions = [
   },
   {
     "chapter": "第2章",
-    "question": "メンテナンステストと廃棄テスト（Retirement Testing）の関係として正しいものはどれか？",
+    "question": "メンテナンステストと廃棄テストの関係として正しいものはどれか？",
     "options": {
       "a": "廃棄テストはメンテナンステストの一種であり、システムを廃棄・移行する際に実施する",
       "b": "廃棄テストとメンテナンステストは全く関係がない",
@@ -1500,6 +1418,54 @@ const allQuestions = [
   // ==========================================
   // 第3章：静的テスト
   // ==========================================
+  {
+    "chapter": "第2章",
+    "question": "スクラム開発においてテスト担当者が参加することが推奨されるセレモニーとして最も適切なものはどれか？",
+    "options": {
+      "a": "テスト担当者はコーディングを行わないため、スクラムのセレモニーへの参加は不要である",
+      "b": "スプリントプランニング・デイリースクラム・スプリントレビュー・スプリントレトロスペクティブのすべてに参加し、品質活動に貢献する",
+      "c": "テスト担当者はスプリントレビューにのみ参加し、最終的な成果物を評価する",
+      "d": "テスト担当者はスプリントレトロスペクティブにのみ参加し、テスト改善提案を行う"
+    },
+    "answer": "b",
+    "explanation": "ホールチームアプローチの観点から、テスト担当者はスクラムの全セレモニーに積極的に参加することが推奨されます。スプリントプランニング（受け入れ基準の確認・工数見積もり）、デイリースクラム（進捗共有・障害報告）、スプリントレビュー（成果物の評価）、スプリントレトロスペクティブ（プロセス改善提案）それぞれでテスト担当者は品質視点を提供します。"
+  },
+  {
+    "chapter": "第2章",
+    "question": "「シフトライト」テストアプローチの説明として最も適切なものはどれか？",
+    "options": {
+      "a": "すべてのテストを本番リリース後にのみ実施し、ユーザーフィードバックだけで品質を評価するアプローチ",
+      "b": "本番環境または本番に近い環境でのテスト（カナリアリリース・A/Bテスト・本番モニタリングなど）を重視し、実ユーザーのデータや行動を活用して品質を評価するアプローチ",
+      "c": "シフトレフトの反対語であり、テストを開発サイクルの後半に集中させることを推奨するアプローチ",
+      "d": "テスト環境を開発環境の右側に配置することを指す物理的な配置の用語"
+    },
+    "answer": "b",
+    "explanation": "シフトライトはシフトレフトと対立する概念ではなく、補完的なアプローチです。本番環境または本番に近い環境でテストを実施し（カナリアリリース・フィーチャーフラグ・A/Bテスト・本番モニタリングなど）、実際のユーザーデータや使用パターンを活用して品質を評価します。シフトレフトで早期の欠陥発見、シフトライトで実環境の品質確認を組み合わせることで総合的なテスト戦略を形成します。"
+  },
+  {
+    "chapter": "第2章",
+    "question": "各テストレベルの主な目標の対応として正しいものはどれか？",
+    "options": {
+      "a": "コンポーネントテスト→外部システムとのインターフェース確認、システムテスト→個別コンポーネントの内部ロジック確認",
+      "b": "コンポーネントテスト→個別コンポーネントのリスク低減と欠陥発見、システム統合テスト→コンポーネントやシステム間のインターフェース欠陥の発見",
+      "c": "受け入れテスト→コードカバレッジの達成、コンポーネントテスト→ビジネス要件の充足確認",
+      "d": "システムテストと受け入れテストは同一の目標を持ち、区別する必要はない"
+    },
+    "answer": "b",
+    "explanation": "テストレベルごとに固有の目標があります。コンポーネントテストは個別コンポーネントの欠陥発見とリスク低減、コンポーネント統合テストはシステム内コンポーネント間のインターフェース欠陥発見、システム統合テストはシステムと外部システム間のインターフェース欠陥発見、システムテストはシステム全体の機能・非機能要件の評価、受け入れテストはシステムへの確証獲得とビジネス要件充足確認がそれぞれの目標です。"
+  },
+  {
+    "chapter": "第2章",
+    "question": "CI/CDパイプラインでテストを複数のステージに分けて実行する主な理由はどれか？",
+    "options": {
+      "a": "テストを分割することで、各テスト担当者の責任範囲を法律上明確にするため",
+      "b": "早い段階で高速なテスト（単体テスト・静的解析など）を実行してフィードバックを素早く得て、時間のかかるテスト（統合テスト・性能テストなど）は後続ステージで実行し、速度と品質のバランスを取るため",
+      "c": "ツールの制約上、1つのパイプラインでは1種類のテストしか実行できないため",
+      "d": "法律でCI/CDパイプラインに複数のテストステージを設けることが義務づけられているため"
+    },
+    "answer": "b",
+    "explanation": "CI/CDパイプラインでは、テストをコミットステージ（高速な単体テスト・静的解析など数分で完了）→受け入れステージ（機能テスト・統合テストなど数十分）→性能・セキュリティステージ（数時間）のように段階的に配置します。高速なテストを先に実行することで開発者へのフィードバックを素早く提供し、より詳細・時間のかかるテストを後続ステージで実行することで効率的なCI/CDを実現します。"
+  },
   {
     "chapter": "第3章",
     "question": "静的テストと動的テストの違いについて正しいのはどれか？",
@@ -1529,7 +1495,7 @@ const allQuestions = [
     "question": "静的解析ツールで検出できる欠陥・問題の例として正しいものはどれか？",
     "options": {
       "a": "高負荷時のレスポンス遅延",
-      "b": "参照される前に初期化されていない変数、デッドコード（到達不能コード）、コーディング規約違反",
+      "b": "参照される前に初期化されていない変数、デッドコード、コーディング規約違反",
       "c": "ユーザーインターフェースの使いにくさ",
       "d": "ビジネスロジックの誤り（仕様誤解による実装間違い）"
     },
@@ -1538,7 +1504,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビュー（静的テスト）と動的テストの相互補完の関係として正しいものはどれか？",
+    "question": "レビューと動的テストの相互補完の関係として正しいものはどれか？",
     "options": {
       "a": "レビューは動的テストを完全に代替できるため、レビューを実施すれば動的テストは不要である",
       "b": "レビューはソフトウェアを実行前から実施でき欠陥を直接発見できる。動的テストは実行時の故障を通じて欠陥を発見する。両者は互いに補完し合う",
@@ -1574,7 +1540,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "インスペクションの準備フェーズ（個々人のレビュー）で参加者が実施することとして正しいものはどれか？",
+    "question": "インスペクションの準備フェーズで参加者が実施することとして正しいものはどれか？",
     "options": {
       "a": "モデレーターがその場でレビュー対象資料を配布する",
       "b": "参加者（レビューア）が事前に資料を読み込み、問題点を個別に識別してメモしておく",
@@ -1586,7 +1552,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューにおける「作成者（Author）」の主な役割はどれか？",
+    "question": "レビューにおける「作成者」の主な役割はどれか？",
     "options": {
       "a": "レビュー会議を主導し、参加者の発言を調整する",
       "b": "レビュー中に識別された欠陥・問題点を記録する",
@@ -1598,7 +1564,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューにおける「書記（Scribe）」の主な役割はどれか？",
+    "question": "レビューにおける「書記」の主な役割はどれか？",
     "options": {
       "a": "レビュー会議を運営・進行し、参加者の議論をファシリテートする",
       "b": "レビュー中に識別された欠陥・問題点・推奨事項を記録する",
@@ -1610,7 +1576,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューにおける「マネージャー（Manager）」の主な役割はどれか？",
+    "question": "レビューにおける「マネージャー」の主な役割はどれか？",
     "options": {
       "a": "実際にレビュー会議に参加して欠陥を識別する",
       "b": "レビューに必要な時間・リソースを確保し、レビュー実施の意思決定を行う",
@@ -1622,7 +1588,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューにおける「レビューア（Reviewer）」の主な役割はどれか？",
+    "question": "レビューにおける「レビューア」の主な役割はどれか？",
     "options": {
       "a": "レビュー会議を主導し、効果的な議論を促進する",
       "b": "成果物の欠陥・問題点を識別し、改善提案を行う。技術・ビジネス・テスト視点の専門家が担当する",
@@ -1682,7 +1648,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "静的テスト（レビュー）で発見しやすい欠陥の種類として最も適切なものはどれか？",
+    "question": "静的テストで発見しやすい欠陥の種類として最も適切なものはどれか？",
     "options": {
       "a": "高負荷時のパフォーマンス問題",
       "b": "要件書の曖昧な記述、設計上の矛盾、コーディング規約違反、セキュリティの脆弱性パターン",
@@ -1718,7 +1684,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "インスペクションで「作成者」が担えない役割はどれか？（追加問題）",
+    "question": "インスペクションで「作成者」が担えない役割はどれか？",
     "options": {
       "a": "発見された欠陥の修正を担当する",
       "b": "レビュー中に参加者からの質問に回答する",
@@ -1730,7 +1696,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューの成功要因として適切でないものはどれか？（追加問題）",
+    "question": "レビューの成功要因として適切でないものはどれか？",
     "options": {
       "a": "明確なレビュー目標と測定可能な終了基準を定義する",
       "b": "参加者のレビュー結果を個人の人事評価に使用する",
@@ -1742,7 +1708,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "静的テストの投資対効果（ROI）として一般的に言えることはどれか？",
+    "question": "静的テストの投資対効果として一般的に言えることはどれか？",
     "options": {
       "a": "静的テストは実行時間と人件費がかかるため、動的テストより常にコストが高い",
       "b": "早期のレビューで欠陥を発見することで後期のテスト・修正コストを大幅に削減でき、トータルコストが下がることが多い",
@@ -1778,7 +1744,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューの「エントリ基準（入り口基準）」の例として適切なものはどれか？",
+    "question": "レビューの「エントリ基準」の例として適切なものはどれか？",
     "options": {
       "a": "すべての欠陥が修正されている",
       "b": "レビュー対象の成果物が一定の完成度に達しており、レビューに必要な資料が準備されている",
@@ -1802,7 +1768,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "ウォークスルーとインスペクションの違いとして正しいものはどれか？（追加問題）",
+    "question": "ウォークスルーとインスペクションの違いとして正しいものはどれか？",
     "options": {
       "a": "ウォークスルーは欠陥を検出するためだけに行われ、インスペクションは教育目的のみに使われる",
       "b": "ウォークスルーは作成者が主導し教育・合意形成も目的とする。インスペクションはモデレーターが主導し最も公式なプロセスを持つ",
@@ -1814,7 +1780,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "公式なレビュー（インスペクション）でドキュメント化が求められる内容として正しいものはどれか？",
+    "question": "最も公式なレビューでドキュメント化が求められる内容として正しいものはどれか？",
     "options": {
       "a": "インスペクションでは文書化は一切不要である",
       "b": "レビュー計画書・個々人のレビュー結果・欠陥リスト・レビュー完了レポートなどの文書化が求められる",
@@ -1827,7 +1793,7 @@ const allQuestions = [
 
   {
     "chapter": "第3章",
-    "question": "レビューのタイプのなかで、最も公式（フォーマル）であり、チェックリストとルールに基づいて厳密に行われるものはどれか？",
+    "question": "レビューのタイプのなかで、最も公式であり、チェックリストとルールに基づいて厳密に行われるものはどれか？",
     "options": {
       "a": "インフォーマルレビュー",
       "b": "ウォークスルー",
@@ -1839,7 +1805,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "早期に静的テスト（レビュー）を実施することの主な利点はどれか？",
+    "question": "早期に静的テストを実施することの主な利点はどれか？",
     "options": {
       "a": "テスト環境の構築が不要になること",
       "b": "開発の終盤で欠陥を修正するコストに比べて、修正コストが大幅に低くなること",
@@ -1873,42 +1839,6 @@ const allQuestions = [
     },
     "answer": "b",
     "explanation": "レビュープロセスの活動は「①計画→②レビューの立ち上げ→③個々人のレビュー→④共有と分析→⑤修正と報告」の順序で行われます（ISO/IEC 20246に基づく）。"
-  },
-  {
-    "chapter": "第3章",
-    "question": "ウォークスルーとインスペクションの違いとして正しいものはどれか？",
-    "options": {
-      "a": "ウォークスルーは作成者が主導し、インスペクションはモデレーターが主導する最も公式なレビューである",
-      "b": "ウォークスルーは最も公式なレビューであり、インスペクションは非公式なレビューである",
-      "c": "ウォークスルーは欠陥を検出するためだけに行われ、インスペクションは教育目的のみに行われる",
-      "d": "ウォークスルーとインスペクションに本質的な違いはない"
-    },
-    "answer": "a",
-    "explanation": "ウォークスルーは「作成者が主導」し、教育や合意形成などの多くの目的を持ちます。インスペクションは「トレーニングを受けたモデレーターが主導」する最も公式なレビューで、できるだけ多くの欠陥を発見することが主目的です。"
-  },
-  {
-    "chapter": "第3章",
-    "question": "レビューの成功要因として適切でないものはどれか？",
-    "options": {
-      "a": "明確な目的と測定可能な終了基準を定義する",
-      "b": "レビューの結果を参加者の人事評価に活用する",
-      "c": "参加者に十分な準備時間を与える",
-      "d": "レビューはスコープを小さく分割して実施する"
-    },
-    "answer": "b",
-    "explanation": "レビューは欠陥の発見が目的であり、「参加者の評価」に使用してはなりません。参加者が評価を恐れると自由に意見を言えなくなりレビューの効果が下がるため、評価目的のレビューは明示的に避けるべきとされています。"
-  },
-  {
-    "chapter": "第3章",
-    "question": "インスペクションにおいて「作成者」が担えない役割はどれか？",
-    "options": {
-      "a": "欠陥を修正する",
-      "b": "レビュー中に質問に回答する",
-      "c": "レビューリーダーまたは書記",
-      "d": "識別された欠陥の説明をする"
-    },
-    "answer": "c",
-    "explanation": "インスペクションは最も公式なレビュープロセスです。作成者の客観性を確保するため、インスペクションでは「作成者はレビューリーダーや書記として活動することはできない」とされています。"
   },
   {
     "chapter": "第3章",
@@ -1948,7 +1878,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューの「観点（Perspective）」を設定する目的として正しいものはどれか？",
+    "question": "レビューの「観点」を設定する目的として正しいものはどれか？",
     "options": {
       "a": "すべてのレビューアが同じ観点からレビューして一貫性を確保するため",
       "b": "特定の役割や視点（ユーザー・保守担当者・セキュリティ専門家など）から欠陥を識別し、多様な観点からのカバレッジを確保するため",
@@ -1960,7 +1890,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "レビューの規模（1回のレビューで扱う成果物の量）についてのガイドラインとして正しいものはどれか？",
+    "question": "レビューの規模についてのガイドラインとして正しいものはどれか？",
     "options": {
       "a": "1回のレビューでできるだけ多くの成果物をまとめて処理すべきである",
       "b": "1回のレビューは適切な量（例：1時間あたり最大10ページ程度）に限定し、参加者が集中できるようにすべきである",
@@ -1972,7 +1902,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "「ピアレビュー（同僚レビュー）」の特徴として正しいものはどれか？",
+    "question": "「ピアレビュー」の特徴として正しいものはどれか？",
     "options": {
       "a": "ピアレビューはインスペクションより公式性が高い",
       "b": "同じレベルの職位の同僚が互いの成果物をレビューする比較的非公式なレビュー形式",
@@ -2056,7 +1986,7 @@ const allQuestions = [
   },
   {
     "chapter": "第3章",
-    "question": "インスペクションにおけるレビューリーダー（モデレーター）が「入り口基準の確認」を行う理由として正しいものはどれか？",
+    "question": "インスペクションにおけるレビューリーダーが「入り口基準の確認」を行う理由として正しいものはどれか？",
     "options": {
       "a": "モデレーターが成果物の品質を事前に保証するため",
       "b": "未完成または粗い状態の成果物のレビューは効果が低く、参加者の時間が無駄になるリスクがあるから",
@@ -2070,6 +2000,78 @@ const allQuestions = [
   // ==========================================
   // 第4章：テスト技法
   // ==========================================
+  {
+    "chapter": "第3章",
+    "question": "ウォークスルーにおける「書記」の役割として正しいものはどれか？",
+    "options": {
+      "a": "書記は必ず作成者が兼任しなければならない",
+      "b": "ウォークスルーは非公式なため、書記役を置く必要は一切ない",
+      "c": "作成者以外の参加者が書記を担い、レビュー中に識別された潜在的な欠陥・質問・提案事項を記録する",
+      "d": "マネージャーが必ず書記を担い、参加者のパフォーマンスを評価・記録する"
+    },
+    "answer": "c",
+    "explanation": "ウォークスルーでは作成者が主導してレビューを進めますが、書記（スクライブ）は作成者以外の参加者が担います。書記はレビュー中に識別された潜在的な欠陥・質問・アクションアイテムを記録する役割を持ちます。なおウォークスルーはインスペクションほど公式ではないため、書記を置くかどうかは任意とされる場合もあります。"
+  },
+  {
+    "chapter": "第3章",
+    "question": "テクニカルレビューが特に適している場面として最も適切なものはどれか？",
+    "options": {
+      "a": "プロジェクト予算と工数を承認するための経営層向け文書をレビューする場合",
+      "b": "アーキテクチャ設計・コードなどの技術的成果物について、技術標準への適合性や設計の妥当性を専門家が評価する場合",
+      "c": "顧客との契約条件を法務担当者が確認する場合",
+      "d": "新入社員が担当技術領域を学習する目的で実施する場合"
+    },
+    "answer": "b",
+    "explanation": "テクニカルレビューは、技術的な成果物（アーキテクチャ設計書・コード・テスト計画書など）を技術的な専門家がレビューする手法です。技術標準・コーディング規約・アーキテクチャガイドラインへの適合性、設計の妥当性、技術的リスクの識別などを目的とします。チェックリストを使用することが多く、ウォークスルーよりも公式度が高いです。"
+  },
+  {
+    "chapter": "第3章",
+    "question": "「アドホックレビュー」と「観点ベースレビュー」の主な違いとして正しいものはどれか？",
+    "options": {
+      "a": "アドホックレビューは最も公式なレビュー技法であり、観点ベースレビューは非公式なレビュー技法である",
+      "b": "アドホックレビューは準備不要で即席に行われる最も軽量な技法であり、観点ベースレビューは特定の役割の視点から欠陥を識別する構造化された技法である",
+      "c": "観点ベースレビューはコードにしか適用できず、アドホックレビューはドキュメントにしか適用できない",
+      "d": "両者は同じ技法であり、名称が異なるだけで実施内容に違いはない"
+    },
+    "answer": "b",
+    "explanation": "アドホックレビューは特定のプロセスや準備がない即席のレビューで、最も軽量な技法です。観点ベースレビューはレビューアにそれぞれ異なる役割・観点（エンドユーザー・保守担当者・テスト担当者・設計者など）を割り当て、それぞれの立場から成果物を検査することで多角的な欠陥識別を実現する構造化された技法です。"
+  },
+  {
+    "chapter": "第3章",
+    "question": "レビューにおける「ファシリテーター」の主な役割として正しいものはどれか？",
+    "options": {
+      "a": "レビュー対象の成果物の作成と修正を担当する",
+      "b": "レビューのスケジュール調整・進行管理を担い、参加者が生産的な議論に集中できる環境を整える",
+      "c": "識別された欠陥をすべて自分で修正する",
+      "d": "レビューの予算と人員配置を決定するプロジェクト管理の役割を担う"
+    },
+    "answer": "b",
+    "explanation": "ファシリテーター（モデレーター）はレビューの計画・調整・進行を担う重要な役割です。レビュースケジュールの調整・入り口基準の確認・レビュー会議の進行管理（議論が脱線しないよう誘導）・時間管理・参加者間の議論の促進などを担います。インスペクションでは特にモデレーターのトレーニングが求められます。"
+  },
+  {
+    "chapter": "第3章",
+    "question": "レビュープロセスの「共有と分析」フェーズで行われる活動として正しいものはどれか？",
+    "options": {
+      "a": "作成者が成果物を完成させ、レビューアへの配布準備をする",
+      "b": "参加者が個々人のレビューで識別した潜在的な欠陥・質問・コメントを共有し、それらが実際の欠陥かどうかをチームで分析・議論・合意する",
+      "c": "テスト計画書を基にテストケースを設計する",
+      "d": "修正された成果物が入り口基準を満たしているか再確認する"
+    },
+    "answer": "b",
+    "explanation": "「共有と分析」フェーズ（レビュー会議とも呼ばれる）では、参加者が個々人のレビューで発見した潜在的な欠陥・コメント・質問を共有します。チームで議論し、各指摘が実際の欠陥かどうかを合意します。また欠陥のオーナーシップの割り当てや優先度の評価も行います。欠陥の修正自体はこのフェーズでは行いません。"
+  },
+  {
+    "chapter": "第3章",
+    "question": "動的テストと比較して静的テストが特に優れている点として正しいものはどれか？",
+    "options": {
+      "a": "静的テストは実際のシステム動作を評価できるため、パフォーマンス問題の発見に最も適している",
+      "b": "ソフトウェアを実行しないため、実行環境が未整備の開発早期段階から実施でき、修正コストが低い段階で欠陥を発見できる",
+      "c": "静的テストは動的テストで発見されるすべての欠陥タイプを発見できるため、動的テストを完全に置き換えられる",
+      "d": "静的テストは自動化が常に容易であり、動的テストよりもコストが低い"
+    },
+    "answer": "b",
+    "explanation": "静的テストの主な優位点は、ソフトウェアを実行することなく開発の早期段階（要件定義・設計段階）から実施できることです。動的テストはソフトウェアが実行可能な状態である必要がありますが、静的テストはドラフト段階の成果物にも適用可能です。早期に欠陥を発見することで後工程での修正コストを大幅に削減できます。なお静的テストと動的テストは互いに補完的であり、置き換えることはできません。"
+  },
   {
     "chapter": "第4章",
     "question": "年齢が「18歳以上、65歳以下」の場合に保険に加入できるシステムがある。境界値分析を用いた場合、テストすべき入力値の組み合わせとして最も適切なものはどれか？",
@@ -2096,10 +2098,10 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "複数の論理条件（「会員であるか」「クーポンを持っているか」など）の組み合わせによって、システムの振る舞いが変わる場合に最も適したテスト技法はどれか？",
+    "question": "複数の論理条件の組み合わせによって、システムの振る舞いが変わる場合に最も適したテスト技法はどれか？",
     "options": {
       "a": "状態遷移テスト",
-      "b": "決定表テスト（デシジョンテーブルテスト）",
+      "b": "決定表テスト",
       "c": "ユースケーステスト",
       "d": "境界値分析"
     },
@@ -2108,7 +2110,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ホワイトボックス・テスト技法である「ステートメントテスト」における「ステートメントカバレッジ（命令網羅率）」の計算式として正しいものはどれか？",
+    "question": "ホワイトボックス・テスト技法である「ステートメントテスト」における「ステートメントカバレッジ」の計算式として正しいものはどれか？",
     "options": {
       "a": "（テストで実行されたステートメント数 ÷ ソースコード内の全ステートメント数） × 100",
       "b": "（テストで実行された分岐の数 ÷ コード内の全分岐の数） × 100",
@@ -2133,10 +2135,10 @@ const allQuestions = [
 
   {
     "chapter": "第4章",
-    "question": "状態遷移テストのカバレッジ基準として、最も強い（最も厳密な）ものはどれか？",
+    "question": "状態遷移テストのカバレッジ基準として、最も強いものはどれか？",
     "options": {
       "a": "全状態カバレッジ",
-      "b": "有効遷移カバレッジ（0スイッチカバレッジ）",
+      "b": "有効遷移カバレッジ",
       "c": "全遷移カバレッジ（有効・無効すべての遷移）",
       "d": "ステートメントカバレッジ"
     },
@@ -2145,7 +2147,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ブランチカバレッジ（分岐網羅）とステートメントカバレッジ（命令網羅）の関係として正しいものはどれか？",
+    "question": "ブランチカバレッジとステートメントカバレッジの関係として正しいものはどれか？",
     "options": {
       "a": "ブランチカバレッジ100%を達成しても、ステートメントカバレッジ100%は保証されない",
       "b": "ステートメントカバレッジ100%を達成すれば、ブランチカバレッジ100%も保証される",
@@ -2169,7 +2171,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "3値の境界値分析（3-point BVA）が2値の境界値分析（2-point BVA）より優れている点はどれか？",
+    "question": "3値の境界値分析が2値の境界値分析より優れている点はどれか？",
     "options": {
       "a": "テストケースの数が少なくなるため効率的である",
       "b": "境界付近のオフバイワンエラーなど、より多くの種類の欠陥を検出できる",
@@ -2229,7 +2231,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "2値境界値分析（2-point BVA）でテストすべき値の組み合わせとして正しいものはどれか（範囲：1以上10以下）？",
+    "question": "2値境界値分析でテストすべき値の組み合わせとして正しいものはどれか（範囲：1以上10以下）？",
     "options": {
       "a": "1, 2, 9, 10",
       "b": "0, 1, 10, 11",
@@ -2241,7 +2243,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "3値境界値分析（3-point BVA）で「18歳以上65歳以下」の範囲をテストする場合、テストすべき値として正しいものはどれか？",
+    "question": "3値境界値分析で「18歳以上65歳以下」の範囲をテストする場合、テストすべき値として正しいものはどれか？",
     "options": {
       "a": "18, 65",
       "b": "17, 18, 19, 64, 65, 66",
@@ -2265,7 +2267,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "デシジョンテーブルの「縮退（折り畳み）」とはどういう操作か？",
+    "question": "デシジョンテーブルの「縮退」とはどういう操作か？",
     "options": {
       "a": "条件の数を減らしてデシジョンテーブルを単純化すること",
       "b": "特定の条件が結果に影響しない場合、「-（無関係）」として扱い、複数のルールを一つに統合して行数を減らすこと",
@@ -2289,7 +2291,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "状態遷移テストの「全状態カバレッジ（All States Coverage）」として正しいものはどれか？",
+    "question": "状態遷移テストの「全状態カバレッジ」として正しいものはどれか？",
     "options": {
       "a": "すべての有効な遷移を少なくとも1回実行する",
       "b": "状態遷移図のすべての状態を少なくとも1回通過するテストケースを設計する",
@@ -2301,7 +2303,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "状態遷移テストの「有効遷移カバレッジ（Valid Transitions Coverage）」として正しいものはどれか？",
+    "question": "状態遷移テストの「有効遷移カバレッジ」として正しいものはどれか？",
     "options": {
       "a": "無効な遷移を含むすべての遷移をテストする",
       "b": "状態遷移図に記載されているすべての有効な遷移を少なくとも1回実行するテストを設計する",
@@ -2313,7 +2315,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "状態遷移テストの「無効遷移（Invalid Transitions）」をテストする目的として正しいものはどれか？",
+    "question": "状態遷移テストの「無効遷移」をテストする目的として正しいものはどれか？",
     "options": {
       "a": "無効な遷移はテストする必要がなく、有効な遷移のみテストすれば十分である",
       "b": "想定外の操作（無効なイベント）が発生した際にシステムが適切に処理（拒否・エラー表示など）できるかを確認する",
@@ -2337,7 +2339,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ユースケーステストにおける「基本フロー（Normal Flow）」と「代替フロー（Alternative Flow）」の違いはどれか？",
+    "question": "ユースケーステストにおける「基本フロー」と「代替フロー」の違いはどれか？",
     "options": {
       "a": "基本フローは最も複雑な処理パスであり、代替フローは最もシンプルなパスである",
       "b": "基本フローは最も一般的・最も可能性が高い（成功する）シナリオであり、代替フローは異なる条件・例外・エラーが発生した際のパスである",
@@ -2373,7 +2375,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "チェックリストベーステスト（経験ベースの技法）の特徴として正しいものはどれか？",
+    "question": "チェックリストベーステストの特徴として正しいものはどれか？",
     "options": {
       "a": "チェックリストベーステストはブラックボックス技法の一種であり、同値分割法と併用できない",
       "b": "過去の経験や知識から作成されたチェックリストに基づいてテストを行う経験ベースの技法で、汎用的または特定ドメイン向けのチェックリストがある",
@@ -2397,7 +2399,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "探索的テストの「チャーター（Charter）」の役割として正しいものはどれか？",
+    "question": "探索的テストの「チャーター」の役割として正しいものはどれか？",
     "options": {
       "a": "チャーターは詳細なテスト手順書であり、すべての操作を事前に記述したものである",
       "b": "テストセッションの目標・テスト対象・使用する技法などを記述したガイドであり、探索の方向性を定めるが詳細な手順は規定しない",
@@ -2445,7 +2447,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ATDD（受け入れテスト駆動開発）と一般的な受け入れテストの違いとして正しいものはどれか？",
+    "question": "ATDDと一般的な受け入れテストの違いとして正しいものはどれか？",
     "options": {
       "a": "ATDDは開発完了後に受け入れテストを実施する手法である",
       "b": "ATDDは受け入れテストの基準（受け入れ条件）を実装前に定義し、それを完了基準として使用する。開発者・テスト担当者・ビジネス代表者が協力して定義する",
@@ -2457,10 +2459,10 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ユーザーストーリーの受け入れ基準（Acceptance Criteria）の形式として「シナリオベース」で記述される場合の標準的な形式はどれか？",
+    "question": "ユーザーストーリーの受け入れ基準の形式として「シナリオベース」で記述される場合の標準的な形式はどれか？",
     "options": {
       "a": "「if-then-else」形式で条件分岐を記述する",
-      "b": "「Given（前提条件）-When（操作）-Then（期待結果）」形式（Gherkin記法）で記述する",
+      "b": "「Given-When-Then」形式で記述する",
       "c": "UMLシーケンス図の形式で記述する",
       "d": "テーブル形式で入力・処理・出力を記述する"
     },
@@ -2505,7 +2507,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "INVEST原則において「V（Valuable）」が意味するものとして正しいものはどれか？",
+    "question": "INVEST原則において「V」が意味するものとして正しいものはどれか？",
     "options": {
       "a": "ユーザーストーリーのコードが検証可能であること",
       "b": "ユーザーストーリーが顧客・ビジネス・ユーザーにとって価値を提供すること",
@@ -2541,7 +2543,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "境界値分析（2値境界値）において、入力範囲が「1以上100以下」の場合、テストすべき境界値として正しいものはどれか？",
+    "question": "境界値分析において、入力範囲が「1以上100以下」の場合、テストすべき境界値として正しいものはどれか？",
     "options": {
       "a": "1, 100",
       "b": "0, 1, 100, 101",
@@ -2601,7 +2603,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "ステートメントカバレッジ（命令網羅）100%が達成された場合に言えることとして正しいものはどれか？",
+    "question": "ステートメントカバレッジ100%が達成された場合に言えることとして正しいものはどれか？",
     "options": {
       "a": "すべての分岐が少なくとも1回実行された",
       "b": "すべての実行可能なステートメント（命令）が少なくとも1回実行された",
@@ -2613,7 +2615,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "分岐カバレッジ（決定網羅）100%が達成された場合に言えることとして正しいものはどれか？",
+    "question": "分岐カバレッジ100%が達成された場合に言えることとして正しいものはどれか？",
     "options": {
       "a": "ステートメントカバレッジ100%も達成されている",
       "b": "ステートメントカバレッジは50%程度になる",
@@ -2625,7 +2627,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "経験ベーステスト技法の「エラー推測（Error Guessing）」の説明として最も適切なものはどれか？",
+    "question": "経験ベーステスト技法の「エラー推測」の説明として最も適切なものはどれか？",
     "options": {
       "a": "テスト対象のコード構造を分析してエラーを予測する",
       "b": "テスターの経験・知識・直感を活用して、欠陥が潜在しやすい箇所を予測してテストを設計する",
@@ -2637,7 +2639,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "探索的テスト（Exploratory Testing）の特徴として最も適切なものはどれか？",
+    "question": "探索的テストの特徴として最も適切なものはどれか？",
     "options": {
       "a": "テスト計画書とテストケースを事前に完全に作成してから実施する",
       "b": "テストの学習・設計・実行を同時並行で行い、テスト中に得た情報をもとにテストを調整する",
@@ -2661,7 +2663,7 @@ const allQuestions = [
   },
   {
     "chapter": "第4章",
-    "question": "コラボレーティブユーザーストーリー作成（ATDD）において受け入れ基準の役割として最も重要なものはどれか？",
+    "question": "コラボレーティブユーザーストーリー作成において受け入れ基準の役割として最も重要なものはどれか？",
     "options": {
       "a": "開発者がコーディングを始める前にテスト担当者が設計をレビューするための基準",
       "b": "ユーザーストーリーが完成したと見なされる条件を定義し、受け入れテストの基礎となる",
@@ -2677,7 +2679,7 @@ const allQuestions = [
   // ==========================================
   {
     "chapter": "第5章",
-    "question": "テストの独立性について、最も独立性が高い（開発者から客観的にテストできる）テスターは次のうちどれか？",
+    "question": "テストの独立性について、最も独立性が高いテスターは次のうちどれか？",
     "options": {
       "a": "コードを書いた開発者自身",
       "b": "同じ開発チーム内の別の開発者",
@@ -2701,7 +2703,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "プロダクトリスク（品質リスク）の例として正しいものはどれか？",
+    "question": "プロダクトリスクの例として正しいものはどれか？",
     "options": {
       "a": "テスト環境のサーバーが故障してテストが実施できない",
       "b": "主要な開発メンバーが急に退職してしまう",
@@ -2713,7 +2715,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "リスクベースドテスト（リスクベースド・アプローチ）における基本的な考え方はどれか？",
+    "question": "リスクベースドテストにおける基本的な考え方はどれか？",
     "options": {
       "a": "すべてのコンポーネントに均等にテスト時間を割り当てる",
       "b": "最も複雑なコードから順番にテストを実施する",
@@ -2725,7 +2727,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "優れた欠陥レポート（バグレポート）に含めるべき情報として、最も重要でないものはどれか？",
+    "question": "優れた欠陥レポートに含めるべき情報として、最も重要でないものはどれか？",
     "options": {
       "a": "欠陥を再現するための正確な手順（再現手順）",
       "b": "期待される結果と、実際に起きた結果の違い",
@@ -2750,11 +2752,11 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "アジャイル開発における「完了の定義（Definition of Done）」はテストプロセスのどの概念に対応するか？",
+    "question": "アジャイル開発における「完了の定義」はテストプロセスのどの概念に対応するか？",
     "options": {
-      "a": "開始基準（Entry Criteria）",
+      "a": "開始基準",
       "b": "テスト計画書",
-      "c": "終了基準（Exit Criteria）",
+      "c": "終了基準",
       "d": "テスト進捗レポート"
     },
     "answer": "c",
@@ -2774,7 +2776,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの四象限で「ビジネス指向でプロダクトを批評する」象限（第三象限）に該当するテストはどれか？",
+    "question": "テストの四象限で「ビジネス指向でプロダクトを批評する」象限に該当するテストはどれか？",
     "options": {
       "a": "コンポーネントテスト、コンポーネント統合テスト",
       "b": "機能テスト、ユーザーストーリーテスト",
@@ -2822,7 +2824,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "「分析的テストアプローチ（Analytical Test Approach）」の説明として正しいものはどれか？",
+    "question": "「分析的テストアプローチ」の説明として正しいものはどれか？",
     "options": {
       "a": "テスト担当者の個人的な判断と直感に完全に依存するアプローチ",
       "b": "リスク分析や要件分析などの体系的な分析に基づいてテストを設計・優先付けするアプローチ",
@@ -2834,7 +2836,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "「モデルベーステストアプローチ（Model-Based Testing）」の説明として正しいものはどれか？",
+    "question": "「モデルベーステストアプローチ」の説明として正しいものはどれか？",
     "options": {
       "a": "テスト担当者の経験と直感のみに基づいてテストを実施するアプローチ",
       "b": "テスト対象のシステム・振る舞い・環境などのモデル（状態遷移モデル・業務フローモデルなど）に基づいてテストケースを自動生成・設計するアプローチ",
@@ -2846,7 +2848,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "「リアクティブ（反応型）テストアプローチ」の説明として正しいものはどれか？",
+    "question": "「リアクティブテストアプローチ」の説明として正しいものはどれか？",
     "options": {
       "a": "プロジェクト開始前に詳細なテスト計画を立てるアプローチ",
       "b": "テスト実行時の結果・発見・学習に基づいてテストをその場で設計・適応させるアプローチ（探索的テストなどが代表例）",
@@ -2858,7 +2860,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの「開始基準（Entry Criteria）」と「終了基準（Exit Criteria）」の役割として正しいものはどれか？",
+    "question": "テストの「開始基準」と「終了基準」の役割として正しいものはどれか？",
     "options": {
       "a": "開始基準はテスト完了のタイミングを示し、終了基準はテスト開始の条件を示す",
       "b": "開始基準はテスト活動を開始するための前提条件を定義し、終了基準はテスト活動を完了するための条件を定義する",
@@ -2870,7 +2872,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "「類推に基づく見積もり（Analogy-Based Estimation）」の説明として正しいものはどれか？",
+    "question": "「類推に基づく見積もり」の説明として正しいものはどれか？",
     "options": {
       "a": "複数の専門家が独立して見積もりを行い、コンセンサスが得られるまで議論する手法",
       "b": "過去の類似したプロジェクトや成果物の実績データを参考にして見積もりを行う手法",
@@ -2918,10 +2920,10 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの四象限において「第一象限（Q1）」に含まれるテストとして正しいものはどれか？",
+    "question": "テストの四象限において「第一象限」に含まれるテストとして正しいものはどれか？",
     "options": {
       "a": "探索的テスト、使用性テスト、ユーザー受け入れテスト",
-      "b": "コンポーネントテスト（ユニットテスト）とコンポーネント統合テスト（技術面を支援・自動化対応）",
+      "b": "コンポーネントテストとコンポーネント統合テスト",
       "c": "性能テスト、セキュリティテスト、信頼性テスト",
       "d": "スモークテスト、回帰テスト"
     },
@@ -2930,7 +2932,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの四象限において「第二象限（Q2）」に含まれるテストとして正しいものはどれか？",
+    "question": "テストの四象限において「第二象限」に含まれるテストとして正しいものはどれか？",
     "options": {
       "a": "コンポーネントテストとコンポーネント統合テスト（技術指向）",
       "b": "機能テスト、ユーザーストーリーテスト、プロトタイプ（ビジネス指向・チームを支援）",
@@ -2942,7 +2944,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの四象限において「第四象限（Q4）」に含まれるテストとして正しいものはどれか？",
+    "question": "テストの四象限において「第四象限」に含まれるテストとして正しいものはどれか？",
     "options": {
       "a": "コンポーネントテスト（技術指向・チームを支援）",
       "b": "機能テスト、ユーザーストーリーテスト（ビジネス指向・チームを支援）",
@@ -3062,7 +3064,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "構成管理（Configuration Management）がテストに貢献する方法として正しいものはどれか？",
+    "question": "構成管理がテストに貢献する方法として正しいものはどれか？",
     "options": {
       "a": "構成管理はソフトウェア開発にのみ使用され、テストには関係ない",
       "b": "テストウェア（テストケース・テストスクリプトなど）のバージョン管理・変更追跡により、どのバージョンのソフトウェアにどのテストを実施したかを正確に把握できる",
@@ -3098,7 +3100,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "欠陥の「優先度（Priority）」と「深刻度（Severity）」の違いとして正しいものはどれか？",
+    "question": "欠陥の「優先度」と「深刻度」の違いとして正しいものはどれか？",
     "options": {
       "a": "優先度と深刻度は全く同じ意味であり、どちらを使っても変わらない",
       "b": "深刻度はシステムへの技術的な影響の大きさ（機能停止・データ破損など）を表し、優先度はビジネス観点での修正の緊急度（すぐに修正すべきか）を表す",
@@ -3110,7 +3112,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "欠陥の「トリアージ（Triage）」の目的として正しいものはどれか？",
+    "question": "欠陥の「トリアージ」の目的として正しいものはどれか？",
     "options": {
       "a": "欠陥を修正するための技術的な方法を決定する",
       "b": "報告された欠陥の優先度・深刻度・担当者を評価・割り当てて、限られたリソースで対処すべき欠陥の優先順位を決める",
@@ -3122,7 +3124,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの独立性が高いほど生じやすい欠点（デメリット）として正しいものはどれか？",
+    "question": "テストの独立性が高いほど生じやすい欠点として正しいものはどれか？",
     "options": {
       "a": "独立性が高いと欠陥発見率が低下する",
       "b": "開発チームとのコミュニケーション不足・情報共有の遅れ、サイロ化のリスク",
@@ -3218,7 +3220,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストの「開始基準（Entry Criteria）」の目的として最も適切なものはどれか？",
+    "question": "テストの「開始基準」の目的として最も適切なものはどれか？",
     "options": {
       "a": "テストが完了してリリース可能かを判断するため",
       "b": "テスト活動を開始できる前提条件が整っているかを確認するため",
@@ -3230,7 +3232,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テストにおける「欠陥密度（Defect Density）」とは何か？",
+    "question": "テストにおける「欠陥密度」とは何か？",
     "options": {
       "a": "テスト実行中に1時間あたりに発見される欠陥数",
       "b": "ソフトウェアの単位サイズ（機能ポイントやコード行数など）あたりの欠陥数",
@@ -3254,7 +3256,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "テスト活動における「再テスト（確認テスト）」と「回帰テスト」の違いとして正しいものはどれか？",
+    "question": "テスト活動における「再テスト」と「回帰テスト」の違いとして正しいものはどれか？",
     "options": {
       "a": "再テストは新機能のテスト、回帰テストは既存機能のテスト",
       "b": "再テストは修正された欠陥が正しく修正されたことを確認し、回帰テストは変更によって他の部分に影響が生じていないことを確認する",
@@ -3266,7 +3268,7 @@ const allQuestions = [
   },
   {
     "chapter": "第5章",
-    "question": "ソフトウェア開発ライフサイクル（SDLC）に合わせたテスト計画の重要性として最も適切なものはどれか？",
+    "question": "ソフトウェア開発ライフサイクルに合わせたテスト計画の重要性として最も適切なものはどれか？",
     "options": {
       "a": "SDLCのモデルに関わらず同じテスト計画を使い回すべきである",
       "b": "テスト計画はSDLCモデル（ウォーターフォール、アジャイルなど）の特性に適合させ、各モデルのリズム・成果物・目標に対応させる必要がある",
@@ -3318,10 +3320,10 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テスト実行ツール（テスト自動化ツール）が主に使用されるテストはどれか？",
+    "question": "テスト実行ツールが主に使用されるテストはどれか？",
     "options": {
       "a": "静的解析",
-      "b": "回帰テスト（リグレッションテスト）",
+      "b": "回帰テスト",
       "c": "探索的テスト",
       "d": "インスペクション"
     },
@@ -3366,7 +3368,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テスト管理ツール（Test Management Tool）の主な機能として正しいものはどれか？",
+    "question": "テスト管理ツールの主な機能として正しいものはどれか？",
     "options": {
       "a": "ソースコードのバグを自動的に修正する",
       "b": "テストケースの管理・実行追跡、欠陥管理、テスト進捗レポートの生成、要件とのトレーサビリティ管理",
@@ -3402,7 +3404,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "「キーワード駆動テスト（Keyword-Driven Testing）」の特徴として正しいものはどれか？",
+    "question": "「キーワード駆動テスト」の特徴として正しいものはどれか？",
     "options": {
       "a": "テストスクリプトをプログラミング言語で直接記述する",
       "b": "テストの操作を表すキーワード（例：「入力する」「クリックする」「確認する」）を使ってテストを記述し、技術的スキルが低い担当者でもテストが作成できる",
@@ -3414,7 +3416,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "「データ駆動テスト（Data-Driven Testing）」の特徴として正しいものはどれか？",
+    "question": "「データ駆動テスト」の特徴として正しいものはどれか？",
     "options": {
       "a": "テストコードとテストデータを同じファイルに記述する",
       "b": "テストスクリプトはそのままで、テストデータ（入力値・期待結果）のみをExcelやCSVなどの外部ファイルで管理・切り替える",
@@ -3438,7 +3440,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "パフォーマンス（性能）テストツールの主な機能として正しいものはどれか？",
+    "question": "パフォーマンステストツールの主な機能として正しいものはどれか？",
     "options": {
       "a": "コードの構文エラーを検出する",
       "b": "仮想ユーザーを生成してシステムに負荷をかけ、応答時間・スループット・リソース使用率などを測定する",
@@ -3534,7 +3536,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テスト自動化のROI（投資対効果）を評価する際に考慮すべき要素として正しいものはどれか？",
+    "question": "テスト自動化の投資対効果を評価する際に考慮すべき要素として正しいものはどれか？",
     "options": {
       "a": "自動化スクリプトの記述量のみを評価する",
       "b": "自動化による工数削減・実行速度向上などのメリットと、初期開発コスト・保守コスト・インフラコストなどのコストを比較する",
@@ -3562,7 +3564,7 @@ const allQuestions = [
     "options": {
       "a": "初めて実行する探索的テスト",
       "b": "リリースのたびに繰り返し実行する必要がある回帰テスト",
-      "c": "ユーザビリティ（使いやすさ）の評価テスト",
+      "c": "ユーザビリティの評価テスト",
       "d": "要件の理解が曖昧な段階での受け入れテスト"
     },
     "answer": "b",
@@ -3574,7 +3576,7 @@ const allQuestions = [
     "options": {
       "a": "夜間に実行する大量の回帰テスト",
       "b": "ユーザビリティ評価・探索的テスト・複雑な判断が必要なシステムの受け入れテスト",
-      "c": "APIの動作確認テスト（REST・SOAP）",
+      "c": "APIの動作確認テスト",
       "d": "データベースのCRUD操作の確認テスト"
     },
     "answer": "b",
@@ -3618,7 +3620,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テストツールのカスタマイズ（ツール本体の改造）に潜むリスクとして正しいものはどれか？",
+    "question": "テストツールのカスタマイズに潜むリスクとして正しいものはどれか？",
     "options": {
       "a": "カスタマイズするとツールが遅くなる可能性がある",
       "b": "ツール本体を改造するとベンダーサポートが受けられなくなり、バージョンアップ時に改造部分の再作業が必要になる可能性がある",
@@ -3644,9 +3646,9 @@ const allQuestions = [
     "chapter": "第6章",
     "question": "静的解析ツールの種類として含まれないものはどれか？",
     "options": {
-      "a": "コンパイラの警告機能（未使用変数・型の不一致など）",
-      "b": "リンター（コーディング規約チェック）",
-      "c": "コードカバレッジ測定ツール（テスト実行中に動的計測）",
+      "a": "コンパイラの警告機能",
+      "b": "リンター",
+      "c": "コードカバレッジ測定ツール",
       "d": "SAST（静的アプリケーションセキュリティテストツール）"
     },
     "answer": "c",
@@ -3690,7 +3692,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "ツール導入における「変更管理（Change Management）」の重要性として正しいものはどれか？",
+    "question": "ツール導入における「変更管理」の重要性として正しいものはどれか？",
     "options": {
       "a": "ツール導入は技術的な作業のみであり、変更管理は不要である",
       "b": "ツールの導入はチームの作業方法・プロセス・スキルの変化を伴うため、抵抗感の軽減・コミュニケーション・トレーニングなどの変更管理が重要である",
@@ -3702,7 +3704,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "「キャプチャリプレイ（Capture and Replay）」ツールの利点と欠点として正しいものはどれか？",
+    "question": "「キャプチャリプレイ」ツールの利点と欠点として正しいものはどれか？",
     "options": {
       "a": "利点：高品質なテストスクリプトが自動生成される。欠点：実行速度が遅い",
       "b": "利点：プログラミング知識なしにテストを記録できる手軽さ。欠点：UI変更のたびにスクリプトが壊れやすく保守コストが高い",
@@ -3774,7 +3776,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テストツール導入を段階的に進める（ファセットアプローチ）理由として正しいものはどれか？",
+    "question": "テストツール導入を段階的に進める理由として正しいものはどれか？",
     "options": {
       "a": "段階的導入はすべての場合で必須であり、一括導入は常に禁止されている",
       "b": "リスクを管理しながら学習し、各段階でフィードバックを得て調整することで、導入失敗のリスクと影響を最小化できるから",
@@ -3810,7 +3812,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "CI/CD（継続的インテグレーション/継続的デリバリー）パイプラインにおけるテスト自動化の主な役割として正しいものはどれか？",
+    "question": "CI/CDパイプラインにおけるテスト自動化の主な役割として正しいものはどれか？",
     "options": {
       "a": "人手によるテストを完全に廃止する",
       "b": "コードがコミットされるたびに自動的にビルド・テストを実行し、品質フィードバックを迅速に提供する",
@@ -3849,7 +3851,7 @@ const allQuestions = [
     "question": "テストツール導入前に実施すべき評価活動として最も適切なものはどれか？",
     "options": {
       "a": "ツールの価格のみを比較してコスト最小のツールを選択する",
-      "b": "組織のプロセス・スキル・ニーズとの適合性を評価し、POC（概念実証）で実際の効果を確認する",
+      "b": "組織のプロセス・スキル・ニーズとの適合性を評価し、POCで実際の効果を確認する",
       "c": "他社が使用しているツールを情報収集せずにそのまま採用する",
       "d": "ツール導入後に評価を実施する"
     },
@@ -3858,7 +3860,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テストツールが「偽陽性（False Positive）」を多く報告する場合に生じる問題として最も適切なものはどれか？",
+    "question": "テストツールが「偽陽性」を多く報告する場合に生じる問題として最も適切なものはどれか？",
     "options": {
       "a": "実際の欠陥を見逃すリスクが高まる",
       "b": "ツール購入コストが増加する",
@@ -3870,7 +3872,7 @@ const allQuestions = [
   },
   {
     "chapter": "第6章",
-    "question": "テストツールの「ROI（投資対効果）」を評価する際に考慮すべき要素として最も適切なものはどれか？",
+    "question": "テストツールのROIを評価する際に考慮すべき要素として最も適切なものはどれか？",
     "options": {
       "a": "ツールのユーザーインタフェースのデザイン品質",
       "b": "導入・ライセンスコスト、トレーニングコスト、メンテナンスコストと、自動化による時間節約・品質向上・コスト削減効果",
@@ -4005,9 +4007,10 @@ const allQuestions = [
                 "第5章": "テストマネジメント",
                 "第6章": "テスト支援ツール"
             };
+            const chapterClass = { "第1章":"ch1","第2章":"ch2","第3章":"ch3","第4章":"ch4","第5章":"ch5","第6章":"ch6" };
             chapters.forEach(ch => {
                 const btn = document.createElement('button');
-                btn.className = 'chapter-btn';
+                btn.className = 'chapter-btn ' + (chapterClass[ch] || '');
                 const count = countByChapter(ch);
                 btn.innerHTML = `${ch}<small style="display:block;font-size:11px;font-weight:normal;margin-top:2px;opacity:0.85;">${chapterTitles[ch] || ''}</small><small>${count}問</small>`;
                 btn.onclick = () => showChapterCountSelect(ch);
@@ -4078,7 +4081,10 @@ const allQuestions = [
 
             document.getElementById('progress-label').textContent = `問題 ${currentIndex + 1} / ${total}`;
             document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
-            document.getElementById('chapter-badge').textContent = q.chapter;
+            const badge = document.getElementById('chapter-badge');
+            const chCls = { "第1章":"ch1","第2章":"ch2","第3章":"ch3","第4章":"ch4","第5章":"ch5","第6章":"ch6" };
+            badge.textContent = q.chapter;
+            badge.className = chCls[q.chapter] || '';
             document.getElementById('question-text').textContent = q.question;
 
             const optionsArea = document.getElementById('options-area');
